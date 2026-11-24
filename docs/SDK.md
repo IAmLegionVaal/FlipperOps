@@ -1,0 +1,27 @@
+# Official SDK verification
+
+Checked on 2026-11-24 against official release **1.5.1** and current developer documentation. No physical device run was performed.
+
+An important discrepancy was found: the generated submenu documentation shows an older `items` property. Firmware 1.5.1's SDK declarations, native implementation and bundled example use **children as the second argument to `makeWith`** (API changed in JS SDK 0.4). FlipperOps follows the tagged source and rejects incompatible SDK versions before loading HID.
+
+| Used API | Verification |
+| --- | --- |
+| `isSdkCompatible(0, 4)`, `die` | Official built-ins; fail closed on incompatible SDK |
+| `eventLoop.subscribe`, `run`, `stop` | Explicit callback arguments, one subscription per source |
+| `submenu.makeWith({header}, children)`, `chosen` | Tagged 1.5.1 declaration/native source; zero-based index |
+| `dialog.makeWith`, `set`, `input` | header/text/buttons; left/center/right event strings |
+| `gui.viewDispatcher.switchTo`, `navigation` | Native view dispatch and Back handling |
+| `badusb.setup`, `isConnected`, `print`, `release`, `quit` | Default USB identity/layout; print does not submit Enter |
+
+Primary sources:
+
+- [Official 1.5.1 release](https://github.com/flipperdevices/flipperzero-firmware/releases/tag/1.5.1)
+- [1.5.1 submenu declaration](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/applications/system/js_app/packages/fz-sdk/gui/submenu.d.ts)
+- [1.5.1 native submenu implementation](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/applications/system/js_app/modules/js_gui/submenu.c)
+- [1.5.1 bundled GUI example](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/applications/system/js_app/examples/apps/Scripts/gui.js)
+- [1.5.1 BadUSB declarations](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/applications/system/js_app/packages/fz-sdk/badusb/index.d.ts)
+- [Built-ins](https://developer.flipper.net/flipperzero/doxygen/js_builtin.html)
+- [Event loop and closure limitations](https://developer.flipper.net/flipperzero/doxygen/js_event_loop.html)
+- [GUI](https://developer.flipper.net/flipperzero/doxygen/js_gui.html), [dialog](https://developer.flipper.net/flipperzero/doxygen/js_gui__dialog.html), [BadUSB](https://developer.flipper.net/flipperzero/doxygen/js_badusb.html)
+
+The JavaScript is authored directly for mJS, with `let`, functions and explicit context parameters. Node tests model the APIs and isolate callbacks, but cannot prove interpreter compatibility, native resource cleanup, display layout or USB timing. Those require the hardware checklist.
