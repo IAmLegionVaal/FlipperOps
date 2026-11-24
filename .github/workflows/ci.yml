@@ -5,16 +5,16 @@ permissions:
 jobs:
   tests:
     runs-on: windows-latest
-    strategy:
-      matrix:
-        shell: [powershell, pwsh]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Syntax and behavioral tests
-        shell: ${{ matrix.shell }}
+      - name: Windows PowerShell 5.1 tests
+        shell: powershell
+        run: ./tests/Validate.ps1
+      - name: PowerShell 7 tests
+        shell: pwsh
         run: ./tests/Validate.ps1
   package:
     needs: tests
