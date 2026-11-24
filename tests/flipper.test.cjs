@@ -21,7 +21,7 @@ function app(connected = true, compatible = true) {
     badusb: { setup() { calls.push('setup'); }, isConnected() { return connected; },
       print(token) { sent.push(token); }, release() { calls.push('release'); }, quit() { calls.push('quit'); } }
   };
-  vm.runInNewContext(source, { isSdkCompatible(major, minor) { assert.equal(major, 0); assert.equal(minor, 4); return compatible; },
+  vm.runInNewContext(source, { isSdkCompatible(major, minor) { assert.equal(major, 1); assert.equal(minor, 0); return compatible; },
     die(message) { throw Error(message); }, require(name) {
     imports.push(name); assert.ok(modules[name], `Unexpected module ${name}`); return modules[name];
   }});

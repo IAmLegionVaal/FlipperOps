@@ -1,6 +1,6 @@
 // FlipperOps 0.1.0 | DelTrix Technology | MIT
 // Official firmware. Sends a selection token only, NEVER Enter or a shell command.
-if (!isSdkCompatible(0, 4)) { die("FlipperOps needs JS SDK 0.4. Update official firmware."); }
+if (!isSdkCompatible(1, 0)) { die("FlipperOps needs JS SDK 1.0. Use official firmware 1.5.1."); }
 let eventLoop = require("event_loop");
 let gui = require("gui");
 let submenu = require("gui/submenu");

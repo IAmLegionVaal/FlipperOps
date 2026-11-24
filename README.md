@@ -6,7 +6,7 @@ Infrastructure diagnostics. Endpoint security. Pocket-sized IT operations.
 
 FlipperOps pairs an interactive Flipper Zero JavaScript menu with a local, read-only Windows diagnostic engine. This first release covers system, hardware/storage, network and DNS configuration. Endpoint security, directory services and repair modules are future work.
 
-**Status: initial release candidate; physical Flipper testing is pending.** Official firmware 1.5.1 APIs were inspected. The app requires JS SDK 0.4-compatible firmware. Desktop tests are not hardware certification.
+**Status: initial release candidate; physical Flipper testing is pending.** Official firmware 1.5.1 APIs were inspected. The app requires JS SDK 1.0-compatible firmware. Desktop tests are not hardware certification.
 
 ## How it works
 
