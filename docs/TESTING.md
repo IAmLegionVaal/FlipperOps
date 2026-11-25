@@ -29,3 +29,12 @@ Use an authorized test workstation; record firmware version, Windows version, ke
 - [ ] Exiting/relaunching restores USB operation; abrupt stop is recoverable.
 
 The app remains an initial v0.1.0 release candidate until this checklist is completed. No claim of tested Windows 10/11 matrix coverage or physical firmware certification is made.
+
+## Momentum fix validation — 2026-11-25
+
+- Windows PowerShell 5.1 and PowerShell 7: parsed all five PowerShell files; 31 host assertions and seven menu tests passed in each environment.
+- Added an initialization regression test requiring the configuration-object path and built-in US layout selection.
+- Installed the corrected script at `/ext/apps/Scripts/FlipperOps.js` using qFlipper; downloaded it again and verified a byte-identical SHA-256: `5B459629B1B1F24599FEE807B68340FB8CEE160B798EE23D790C5BEBEFB56A31`.
+- Original device script backed up locally before replacement. Firmware was not changed. No device script was launched and no HID keystrokes or host diagnostics were executed during installation.
+- Physical typing acceptance remains pending. With qFlipper closed and an empty text editor focused, launch FlipperOps manually, select System overview, and choose Type. Expected: exactly `system`, without Enter. Also check Cancel, Back and Exit before testing the other four tokens. These are instructions for a later attended test, not recorded passes.
+

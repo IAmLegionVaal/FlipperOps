@@ -7,7 +7,7 @@ const source = fs.readFileSync(path.join(__dirname, '../flipper/FlipperOps.js'),
 
 function app(connected = true, compatible = true) {
   const subscriptions = new Map(), views = [], sent = [], calls = [], imports = [];
-  let stopped = false, current;
+  let stopped = false, current, setupOptions;
   const factory = { makeWith(props, children) {
     assert.ok(!('items' in props), 'SDK 0.4 submenu uses children, not items prop');
     const view = { props: {...props}, children, chosen: {}, input: {}, set(k, v) { this.props[k] = v; } };
@@ -18,7 +18,7 @@ function app(connected = true, compatible = true) {
       run() {}, stop() { stopped = true; } },
     gui: { viewDispatcher: { navigation: {}, switchTo(view) { current = view; } } },
     'gui/submenu': factory, 'gui/dialog': factory,
-    badusb: { setup() { calls.push('setup'); }, isConnected() { return connected; },
+    badusb: { setup(options) { setupOptions = options; calls.push('setup'); }, isConnected() { return connected; },
       print(token) { sent.push(token); }, release() { calls.push('release'); }, quit() { calls.push('quit'); } }
   };
   vm.runInNewContext(source, { isSdkCompatible(major, minor) { assert.equal(major, 1); assert.equal(minor, 0); return compatible; },
@@ -31,7 +31,7 @@ function app(connected = true, compatible = true) {
     const isolated = vm.runInNewContext('(' + fn.toString() + ')');
     isolated({}, value, ...args);
   }
-  return { views, sent, calls, imports, choose: i => emit(views[0].chosen, i),
+  return { views, sent, calls, imports, setupOptions, choose: i => emit(views[0].chosen, i),
     confirm: b => emit(views[1].input, b), back: () => emit(modules.gui.viewDispatcher.navigation),
     menu: () => emit(views[2].input, 'center'), get current() { return current; }, get stopped() { return stopped; } };
 }
@@ -73,3 +73,12 @@ test('Exit stops loop; source does not use unsupported JS syntax', () => {
 test('incompatible SDK fails closed before importing HID', () => {
   assert.throws(() => app(true, false), /needs JS SDK/);
 });
+
+test('HID initializes a built-in keyboard map without requiring an SD layout file', () => {
+  const a = app();
+  assert.ok(a.setupOptions && typeof a.setupOptions === 'object', 'Momentum needs the setup configuration-object path');
+  assert.equal(a.setupOptions.vid, 0x046D);
+  assert.equal(a.setupOptions.pid, 0xC529);
+  assert.equal(a.setupOptions.layoutPath, undefined, 'use the built-in US map');
+});
+

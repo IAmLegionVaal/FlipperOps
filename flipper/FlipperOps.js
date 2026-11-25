@@ -1,6 +1,6 @@
 // FlipperOps 0.1.0 | DelTrix Technology | MIT
-// Official firmware. Sends a selection token only, NEVER Enter or a shell command.
-if (!isSdkCompatible(1, 0)) { die("FlipperOps needs JS SDK 1.0. Use official firmware 1.5.1."); }
+// JS SDK 1.0 (official 1.5.1 / Momentum mntm-012). Sends a selection token only, NEVER Enter or a shell command.
+if (!isSdkCompatible(1, 0)) { die("FlipperOps needs JS SDK 1.0. Use SDK 1.0-compatible firmware."); }
 let eventLoop = require("event_loop");
 let gui = require("gui");
 let submenu = require("gui/submenu");
@@ -16,7 +16,9 @@ let views = {
     confirm: dialog.makeWith({ header: "Host ready?", text: "Focus FlipperOps\nSelection prompt.\nUSB keyboard: US", left: "Cancel", right: "Type" }),
     status: dialog.makeWith({ header: "FlipperOps", text: "", center: "Menu" })
 };
-badusb.setup();
+// Momentum mntm-012 only initializes the character map on the config-object path.
+// Preserve the firmware's default HID identity; omitting layoutPath loads built-in US.
+badusb.setup({ vid: 0x046D, pid: 0xC529 });
 eventLoop.subscribe(views.menu.chosen, function (_sub, index, gui, loop, views, state, tokens) {
     if (index === 6) { loop.stop(); return; }
     if (index === 5) {
@@ -65,3 +67,4 @@ gui.viewDispatcher.switchTo(views.menu);
 eventLoop.run();
 badusb.release();
 badusb.quit();
+

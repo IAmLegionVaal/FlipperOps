@@ -20,7 +20,7 @@ The Flipper has no return channel and cannot determine whether Windows accepted 
 
 ## Quick start
 
-Requirements: Windows 10/11, Windows PowerShell 5.1 or PowerShell 7, official Flipper firmware 1.5.1 with its matching SD resources. No administrator rights, downloaded runtime dependencies, internet connection or firmware modifications are needed for diagnostics.
+Requirements: Windows 10/11, Windows PowerShell 5.1 or PowerShell 7, JS SDK 1.0-compatible firmware with matching SD resources (official 1.5.1 or Momentum mntm-012; physical acceptance remains pending). No administrator rights, downloaded runtime dependencies, internet connection or firmware modifications are needed for diagnostics.
 
 1. Download and inspect the source or portable package. Place `host/` in a trusted local directory.
 2. Copy `flipper/FlipperOps.js` (or the package's `sd-card/apps/Scripts/FlipperOps.js`) to `/ext/apps/Scripts/FlipperOps.js` using qFlipper. Exit qFlipper before running the app.
@@ -70,3 +70,4 @@ CI runs behavioral and syntax tests on Windows PowerShell 5.1 and PowerShell 7, 
 After physical verification: richer hardware checks and opt-in network tests. Later releases may add Active Directory, Entra ID, Intune, endpoint security auditing and a bidirectional companion. Repairs require a separate design and explicit authorization; none are included here.
 
 FlipperOps is an independent DelTrix Technology project, not an official Flipper Devices product.
+
