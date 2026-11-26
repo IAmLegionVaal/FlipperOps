@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — 2026-11-25 (development candidate)
+
+- Menu confirmation now opens visible Windows PowerShell and executes the selected fixed read-only diagnostics, like a BadUSB launcher.
+- No separate host script is required; results stay in the PowerShell window. The optional manual host reporting tool remains available.
+- Add cancellation, launch-order, duplicate-send and staged-disconnect tests plus fixture execution of the actual embedded commands.
+- User confirmed the preceding typing fix works. Physical acceptance of the new launch sequence is pending.
+
 ## Unreleased — 2026-11-25
 
 - Fix Momentum mntm-012 keyboard-map initialization by using explicit HID setup options with the built-in US layout.

@@ -1,15 +1,24 @@
-# Architecture and protocol
+# Architecture
 
-The device uses `event_loop`, `gui`, `gui/submenu`, `gui/dialog` and `badusb` from official firmware. It has menu, confirmation and status states. Callback dependencies are passed explicitly because Flipper's mJS runtime does not provide JavaScript closures. No npm code or custom native firmware is shipped.
+## Device launcher (v0.2.0)
 
-The USB HID transport types one allowlisted lowercase word without a newline. It does not launch a terminal, switch focus, type confirmation responses or execute shell text. USB connection state only tells us the host enumerated the device. It does not authenticate the host or prove the companion is focused. Operators must focus the visible Selection prompt; typing into another application remains possible. Incorrect layout or repeated sends may create a rejected token. Clear it on the host and retry.
+The menu uses event_loop, gui, gui/submenu, gui/dialog and badusb with JS SDK 1.0. Callback state is passed explicitly for mJS. Explicit HID setup options initialize Momentum's built-in US map while preserving its default HID identity.
 
-Host input uses exact, case-sensitive matching. Whitespace, combined tokens, command syntax and unknown words are rejected. Dispatch is a literal switch, with no eval, dynamic function name, expression execution or remote target. `quit` exits the interactive host; Ctrl+C interrupts it. Empty or denied confirmation cancels the operation.
+States are menu, confirmation and status. A valid selection only launches after the right-hand **Run** event. The selection is cleared before sending to suppress duplicate confirmations. Cancel, Back, help and startup send no keystrokes.
 
-Collectors use local CIM queries with a 15-second operation timeout per query, then explicitly select report fields. No hostname or computer target is passed. Hardware uses two queries; `all` uses five, so this is not a 15-second total deadline. Provider/OS behavior may extend response time; Ctrl+C remains the operator escape. Each operation returns `ok` or `unavailable`; an empty collection is not a health claim. Provider exception text is replaced by a fixed message.
+The launch sequence is Windows+R, a 750 ms delay, Ctrl+A, the fixed command `powershell.exe -NoLogo -NoProfile -NoExit`, Enter, a five-second delay, then the selected plain-text diagnostic command and Enter. The short launcher avoids putting the full diagnostic script into the Run dialog. The new window remains visible.
 
-Module functions are exported for tests and deliberate PowerShell automation. `Invoke-FlipperOpsDiagnostics` is a read-only API and does not prompt; `Save-FlipperOpsReport` is an explicit write API. Only `Start-FlipperOpsSession` is the interactive consent boundary. The module is not a sandbox against a local user who can edit or invoke PowerShell code.
+Commands are a fixed array in the script, not user-entered shell text. They query local CIM classes with a 15-second timeout per query, select named fields and display results. All diagnostics combines the same four command sections; each query handles provider failure independently. Five queries do not imply a 15-second total deadline.
 
-Reports include Product, Publisher, Version, SchemaVersion, GeneratedUtc, Selection and Results. Each result includes Operation, Status, Data (array), Error. No automatic storage, HTML rendering, telemetry, clipboard access or external transport exists. The optional local report is the only persistent host write performed by the product.
+USB connection checks occur before launch and between stages, including before the final Enter. An observed disconnect suppresses subsequent submission and asks the operator to inspect the PC; no automatic retry occurs. Brief disconnect/reconnect between samples, dropped characters and focus changes cannot be detected by this one-way HID channel. Timing is an assumption, not a handshake.
 
-Path checks reduce accidental remote or synchronized saves. They are not an adversarial filesystem boundary: another local process may race path changes, or third-party backup software may copy a local directory. Run from a trusted folder and use a private report directory.
+The event loop is synchronous during transmission. The operator should not rely on Back cancelling an in-flight command. No diagnostics are sent before Run. The normal exit path releases keys and restores USB through quit.
+
+## Optional host module
+
+The separate host module retains exact token dispatch, local read-only collectors, RUN confirmation and optional SAVE confirmation. The device launcher does not use this module. Direct module invocation is an explicit API and does not prompt.
+
+The optional report includes product/version/time/selection and minimized results. Its local-path checks reduce accidental network or sync writes but are not an adversarial filesystem boundary.
+
+Neither mode uploads results or provides a PC-to-Flipper return channel. The launcher does not intentionally save reports; Windows and PowerShell may create their normal history or audit records.
+

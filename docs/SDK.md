@@ -1,5 +1,11 @@
 # SDK verification
 
+## v0.2.0 launcher
+
+The device now uses badusb.press for GUI+r, CTRL+a and ENTER, built-in delay for launch timing, and badusb.print for the launcher and fixed diagnostic command. It intentionally submits commands after device-side Run confirmation. It does not require the optional host token protocol. The explicit configuration-object keyboard-map fix below remains in place. Historical statements about not submitting Enter apply only to v0.1.0.
+
+Momentum's tagged BadUSB documentation defines these key names and methods: https://github.com/Next-Flip/Momentum-Firmware/blob/mntm-012/documentation/js/js_badusb.md . PowerShell launcher arguments are documented at https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_powershell_exe?view=powershell-5.1 . Physical timing and focus remain unverified for the new sequence.
+
 Checked on 2026-11-24 against official release **1.5.1** and current developer documentation. No physical device run was performed.
 
 An important discrepancy was found: the generated submenu documentation shows an older `items` property. Firmware 1.5.1's SDK declarations, native implementation and bundled example use **children as the second argument to `makeWith`** (API changed in JS SDK 0.4). FlipperOps follows the tagged source and rejects incompatible SDK versions before loading HID.

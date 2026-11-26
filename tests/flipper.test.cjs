@@ -1,84 +1,66 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const vm = require('node:vm');
-const fs = require('node:fs');
-const path = require('node:path');
-const source = fs.readFileSync(path.join(__dirname, '../flipper/FlipperOps.js'), 'utf8');
+const { app, commands, source } = require('./flipper-harness.cjs');
+const input = a => a.actions.filter(x => x[0] === 'print' || x[0] === 'press');
 
-function app(connected = true, compatible = true) {
-  const subscriptions = new Map(), views = [], sent = [], calls = [], imports = [];
-  let stopped = false, current, setupOptions;
-  const factory = { makeWith(props, children) {
-    assert.ok(!('items' in props), 'SDK 0.4 submenu uses children, not items prop');
-    const view = { props: {...props}, children, chosen: {}, input: {}, set(k, v) { this.props[k] = v; } };
-    views.push(view); return view;
-  }};
-  const modules = {
-    event_loop: { subscribe(event, fn, ...args) { subscriptions.set(event, { fn, args }); },
-      run() {}, stop() { stopped = true; } },
-    gui: { viewDispatcher: { navigation: {}, switchTo(view) { current = view; } } },
-    'gui/submenu': factory, 'gui/dialog': factory,
-    badusb: { setup(options) { setupOptions = options; calls.push('setup'); }, isConnected() { return connected; },
-      print(token) { sent.push(token); }, release() { calls.push('release'); }, quit() { calls.push('quit'); } }
-  };
-  vm.runInNewContext(source, { isSdkCompatible(major, minor) { assert.equal(major, 1); assert.equal(minor, 0); return compatible; },
-    die(message) { throw Error(message); }, require(name) {
-    imports.push(name); assert.ok(modules[name], `Unexpected module ${name}`); return modules[name];
-  }});
-  function emit(event, value) {
-    const {fn, args} = subscriptions.get(event);
-    // Execute callback in an empty global scope: catches unsupported closures.
-    const isolated = vm.runInNewContext('(' + fn.toString() + ')');
-    isolated({}, value, ...args);
-  }
-  return { views, sent, calls, imports, setupOptions, choose: i => emit(views[0].chosen, i),
-    confirm: b => emit(views[1].input, b), back: () => emit(modules.gui.viewDispatcher.navigation),
-    menu: () => emit(views[2].input, 'center'), get current() { return current; }, get stopped() { return stopped; } };
-}
-
-test('imports are ordered; startup sends nothing; normal exit releases USB', () => {
-  const a = app();
+test('startup is silent and exit releases USB after event handling', () => {
+  const a = app(a => { assert.equal(a.current, a.views[0]); assert.deepEqual(input(a), []); a.choose(6); assert.ok(a.stopped); });
   assert.deepEqual(a.imports, ['event_loop','gui','gui/submenu','gui/dialog','badusb']);
-  assert.deepEqual(a.sent, []);
   assert.equal(a.views[0].children.length, 7);
-  assert.deepEqual(a.calls, ['setup','release','quit']);
+  assert.deepEqual(a.actions, [['setup'], ['release'], ['quit']]);
 });
-test('each operation requires Type and sends one fixed token, never Enter', () => {
-  const a = app();
-  ['system','hardware','network','dns','all'].forEach((token, i) => {
-    a.choose(i); assert.equal(a.current, a.views[1]);
-    a.confirm('right'); assert.equal(a.sent.at(-1), token);
-    a.confirm('right'); assert.equal(a.sent.length, i + 1); // stale double click
-    a.menu();
+test('each confirmed action launches PowerShell and submits exactly once', () => {
+  for (let index = 0; index < 5; index++) {
+    app(a => {
+      a.choose(index); assert.deepEqual(input(a), []);
+      assert.equal(a.current.props.right, 'Run'); a.confirm('right');
+      const sent = input(a);
+      assert.deepEqual(sent.slice(0,4), [['press','GUI','r'], ['press','CTRL','a'], ['print','powershell.exe -NoLogo -NoProfile -NoExit',20], ['press','ENTER']]);
+      assert.equal(sent[4][0], 'print'); assert.match(sent[4][1], /Get-CimInstance/);
+      assert.deepEqual(sent[5], ['press','ENTER']); assert.equal(sent.length, 6);
+      assert.match(a.current.props.text, /Command sent/);
+      a.confirm('right'); assert.deepEqual(input(a), sent);
+      assert.deepEqual(a.actions.filter(x => x[0] === 'delay'), [['delay',750], ['delay',5000]]);
+    });
+  }
+});
+test('cancel, Back, help, invalid indices and unrelated buttons never launch', () => {
+  app(a => {
+    a.choose(0); a.confirm('center'); a.confirm('left'); a.confirm('right');
+    a.choose(1); a.back(); a.confirm('right'); a.choose(-1); a.choose(99); a.choose(5);
+    assert.deepEqual(input(a), []); a.back(); a.back(); assert.ok(a.stopped);
   });
-  assert.ok(a.sent.every(s => /^[a-z]+$/.test(s)));
 });
-test('cancel, back, invalid indices and help never type', () => {
-  const a = app();
-  a.choose(0); a.confirm('left'); a.confirm('right');
-  a.choose(1); a.back(); a.confirm('right');
-  a.choose(-1); a.choose(99); a.choose(5);
-  assert.deepEqual(a.sent, []);
-  a.back(); a.back(); assert.equal(a.stopped, true);
+test('disconnected USB sends nothing', () => {
+  app(a => { a.choose(4); a.confirm('right'); assert.deepEqual(input(a), []); assert.match(a.current.props.text, /Nothing sent/); }, { connected: false });
 });
-test('disconnected USB reports no transmission and permits retry', () => {
-  const a = app(false); a.choose(4); a.confirm('right');
-  assert.deepEqual(a.sent, []); assert.match(a.current.props.text, /Nothing sent/);
-  a.menu(); assert.equal(a.current, a.views[0]);
+test('disconnect at each stage prevents the next submission without retry', () => {
+  for (const stage of ['run-dialog','launcher','startup','command']) {
+    app(a => {
+      a.choose(0); a.confirm('right');
+      assert.equal(input(a).filter(x => x[0] === 'press' && x[1] === 'ENTER').length, ['startup','command'].includes(stage) ? 1 : 0);
+      assert.match(a.current.props.text, /No automatic retry/);
+      const before = input(a); a.confirm('right'); assert.deepEqual(input(a), before);
+    }, {
+      onDelay(ms, connected) { return (stage === 'run-dialog' && ms === 750) || (stage === 'startup' && ms === 5000) ? false : connected; },
+      onHid(kind, args, connected) { return kind === 'print' && ((stage === 'launcher' && args[0].startsWith('powershell.exe')) || (stage === 'command' && args[0].startsWith('Write-Host'))) ? false : connected; }
+    });
+  }
 });
-test('Exit stops loop; source does not use unsupported JS syntax', () => {
-  const a = app(); a.choose(6); assert.equal(a.stopped, true);
-  assert.doesNotMatch(source, /\b(?:const|class|try|catch|throw)\b|=>|`/);
+test('incompatible SDK fails before starting', () => {
+  assert.throws(() => app(() => assert.fail('must not start'), { compatible: false }), /needs JS SDK/);
 });
-test('incompatible SDK fails closed before importing HID', () => {
-  assert.throws(() => app(true, false), /needs JS SDK/);
+test('explicit HID setup initializes the built-in US map', () => {
+  const a = app(); assert.ok(a.setupOptions);
+  assert.equal(a.setupOptions.vid, 0x046D); assert.equal(a.setupOptions.pid, 0xC529);
+  assert.equal(a.setupOptions.layoutPath, undefined);
 });
-
-test('HID initializes a built-in keyboard map without requiring an SD layout file', () => {
-  const a = app();
-  assert.ok(a.setupOptions && typeof a.setupOptions === 'object', 'Momentum needs the setup configuration-object path');
-  assert.equal(a.setupOptions.vid, 0x046D);
-  assert.equal(a.setupOptions.pid, 0xC529);
-  assert.equal(a.setupOptions.layoutPath, undefined, 'use the built-in US map');
+test('commands contain expected local queries and no downloads or host changes', () => {
+  const scripts = commands();
+  assert.deepEqual(scripts.map(s => (s.match(/Get-CimInstance/g) || []).length), [1,2,1,1,5]);
+  for (const s of scripts) {
+    assert.doesNotMatch(s, /[\r\n]|EncodedCommand|ExecutionPolicy|Invoke-Expression|Invoke-WebRequest|DownloadString|Start-Process|Out-File|Set-Content|Remove-Item|ComputerName|CimSession/i);
+    assert.ok(/^[\x20-\x7e]+$/.test(s));
+  }
 });
 

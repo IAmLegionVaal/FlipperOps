@@ -1,73 +1,46 @@
-# FlipperOps — Portable SysAdmin & Security Toolkit
+# FlipperOps — Portable SysAdmin Toolkit
 
-**DelTrix Technology** · v0.1.0 · MIT
+**DelTrix Technology** · v0.2.0 · MIT
 
-Infrastructure diagnostics. Endpoint security. Pocket-sized IT operations.
+FlipperOps uses its Flipper menu as a BadUSB-style launcher for fixed, read-only Windows diagnostics. Select a check and confirm **Run** on the Flipper: it opens a visible Windows PowerShell window, types the selected command and presses Enter. Results remain on the PC. No host script installation or download is required.
 
-FlipperOps pairs an interactive Flipper Zero JavaScript menu with a local, read-only Windows diagnostic engine. This first release covers system, hardware/storage, network and DNS configuration. Endpoint security, directory services and repair modules are future work.
+**Status: development candidate.** The earlier keyboard initialization fix was confirmed working by the user. The new application-launch sequence has automated coverage; physical launch acceptance is still pending.
 
-**Status: initial release candidate; physical Flipper testing is pending.** Official firmware 1.5.1 APIs were inspected. The app requires JS SDK 1.0-compatible firmware. Desktop tests are not hardware certification.
+## Use
 
-## How it works
+1. Copy `flipper/FlipperOps.js` to `/ext/apps/Scripts/FlipperOps.js` using qFlipper, then close qFlipper.
+2. Use an authorized, unlocked Windows 10/11 desktop with a US keyboard layout and Caps Lock off.
+3. Launch FlipperOps on the Flipper, select a diagnostic, and review the confirmation.
+4. Choose **Run**. This opens PowerShell and executes immediately; **Cancel** and Back send nothing.
+5. Leave the PC keyboard and mouse alone while the launch and typing complete. Read the results in the new PowerShell window, then close it yourself.
 
-1. You launch the host script in a visible PowerShell window.
-2. You focus its **Selection** prompt and choose an operation on the Flipper.
-3. After **Type** on the Flipper, it types only `system`, `hardware`, `network`, `dns` or `all`. It never presses Enter.
-4. You inspect the token and press Enter on the PC, then type **RUN** to approve collection.
-5. Results appear on the PC. Type **SAVE** to save JSON locally, or anything else to skip saving.
+Each selection opens a new window. The script waits 750 ms for the Run dialog and five seconds for PowerShell startup, then types at 5 ms per character. Slow startup, focus changes, a locked desktop, layout mismatch, application restrictions or USB interruption can prevent completion. The device cannot verify window focus or delivery. If the result is wrong or incomplete, stop and clear the affected PC window before another attempt; there is no automatic retry.
 
-The Flipper has no return channel and cannot determine whether Windows accepted or completed a request. “Selection typed” is a transmission notice, not a diagnostic result. You can also enter tokens manually without a Flipper.
+## Menu actions
 
-## Quick start
+| Action | Local information shown |
+| --- | --- |
+| System overview | OS/version/build, architecture, boot time and total/free memory in KiB |
+| Hardware / storage | CPU name/core counts and fixed logical disk size/free space in bytes |
+| Network config | IP-enabled interfaces, DHCP, IP addresses, subnet and gateways |
+| DNS config | Configured DNS servers; no DNS lookups or reachability tests |
+| All diagnostics | All four sections, with provider failures handled independently |
 
-Requirements: Windows 10/11, Windows PowerShell 5.1 or PowerShell 7, JS SDK 1.0-compatible firmware with matching SD resources (official 1.5.1 or Momentum mntm-012; physical acceptance remains pending). No administrator rights, downloaded runtime dependencies, internet connection or firmware modifications are needed for diagnostics.
+Queries use built-in Windows PowerShell 5.1 and CIM, without administrator elevation, execution-policy changes, downloads, active network probes, repairs or automatic report saving. Provider denial is displayed as unavailable. PowerShell and Windows may retain normal command history or audit logs.
 
-1. Download and inspect the source or portable package. Place `host/` in a trusted local directory.
-2. Copy `flipper/FlipperOps.js` (or the package's `sd-card/apps/Scripts/FlipperOps.js`) to `/ext/apps/Scripts/FlipperOps.js` using qFlipper. Exit qFlipper before running the app.
-3. Open PowerShell yourself, change to the extracted project directory, and run:
+**There is no return channel:** “Command sent” does not prove execution succeeded. Results are not displayed on the Flipper.
 
-   ```powershell
-   .\host\Start-FlipperOps.ps1
-   ```
+## Optional host reporting tool
 
-4. Launch FlipperOps through the Flipper's JavaScript application, connect USB, and follow the steps above. The default HID layout is US: use a US host keyboard layout with Caps Lock off, or type the tokens manually.
+The `host/` scripts remain available for manually entered selections and optional JSON reports. They are separate from the new device launcher and are not required by it. To use them, inspect the files, run `host/Start-FlipperOps.ps1` yourself in a trusted local folder, then follow its Selection, RUN and SAVE prompts. Follow organizational signing policy if scripts are restricted.
 
-If organizational execution policy blocks unsigned scripts, follow your organization's review/signing process. FlipperOps does not change policy, unblock files, elevate privileges or bypass controls.
+Reports may contain internal addresses and hardware details. Keep them in a private local folder outside synchronization or sharing. The host rejects UNC/mapped network paths, alternate streams, reparse points and known OneDrive roots; this cannot detect every backup or synchronization product.
 
-## Included checks
+## Development
 
-| Token | Collected information | Limits |
-| --- | --- | --- |
-| `system` | OS/build, architecture, boot time, total/free RAM | A snapshot, not performance monitoring |
-| `hardware` | CPU name/core counts, fixed logical disk capacity/free space | No SMART, serial numbers or health verdict |
-| `network` | Interface index, DHCP state, IP/subnet, default gateway | No active probes, MACs or connection history |
-| `dns` | Configured DNS servers and missing-server finding | No lookups, cache, suffixes or reachability claims |
-| `all` | All four checks with independent error handling | One failure does not prevent later checks |
+`tests/Validate.ps1` checks PowerShell syntax, 31 optional-host assertions, menu behavior and the exact embedded diagnostic commands using fixtures. Node.js 22+ is needed only for development tests. `scripts/Package.ps1` builds a portable package from a fresh checkout.
 
-## Reports and privacy
-
-Saving is optional and separately confirmed. Default: `%LOCALAPPDATA%\FlipperOps\Reports`. Each UTF-8 JSON file has a unique name and schema version 1. No report is uploaded or sent back to the Flipper. Reports contain internal addressing and hardware details: inspect them before sharing.
-
-Use a private, unsynchronized local folder. UNC/mapped network destinations, alternate streams, reparse-point paths and known OneDrive roots are rejected. Other sync/backup software cannot be reliably detected; choose the folder carefully. Reports inherit that folder's permissions and are not encrypted by FlipperOps.
-
-```powershell
-.\host\Start-FlipperOps.ps1 -ReportDirectory 'C:\LocalReports\FlipperOps'
-```
-
-## Develop and validate
-
-Node.js 22+ is needed only for tests. Tests have no package dependencies.
-
-```powershell
-.\tests\Validate.ps1
-.\scripts\Package.ps1
-```
-
-CI runs behavioral and syntax tests on Windows PowerShell 5.1 and PowerShell 7, then creates a portable ZIP and SHA-256 checksum. Packaging requires a fresh `dist/` directory. [Testing record and device checklist](docs/TESTING.md) · [Architecture](docs/ARCHITECTURE.md) · [SDK verification](docs/SDK.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
-
-## Roadmap
-
-After physical verification: richer hardware checks and opt-in network tests. Later releases may add Active Directory, Entra ID, Intune, endpoint security auditing and a bidirectional companion. Repairs require a separate design and explicit authorization; none are included here.
+[Architecture](docs/ARCHITECTURE.md) · [SDK verification](docs/SDK.md) · [Testing and physical acceptance](docs/TESTING.md) · [Security](SECURITY.md)
 
 FlipperOps is an independent DelTrix Technology project, not an official Flipper Devices product.
 

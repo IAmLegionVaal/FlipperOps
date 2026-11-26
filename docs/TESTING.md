@@ -1,40 +1,37 @@
 # Validation and hardware acceptance
 
-Local validation on 2026-11-24:
+## v0.2.0 launcher — 2026-11-25
 
-- PowerShell 7.6.9: syntax validation and 31 host assertions passed.
-- Windows PowerShell 5.1: the same validation passed.
-- Node: 6 menu tests passed, including SDK rejection, callback isolation, allowed tokens, cancellation, Back/Exit, disconnect and duplicate confirmation.
-- Live local Windows smoke test: system, hardware, network and DNS collectors each returned `ok`. Diagnostic values were not committed or uploaded.
-- CI is configured for Windows PowerShell 5.1 and PowerShell 7; consult the repository Actions page for actual remote run results.
+Automated validation covers:
+- PowerShell parsing and the existing 31 optional-host assertions.
+- Eight menu tests: silent startup/cleanup, five launch sequences, cancellation, invalid inputs, duplicate confirmations, SDK rejection, HID layout initialization, and disconnects at each launch stage.
+- Extraction of the exact five embedded commands from the simulated menu, PowerShell AST command allowlisting, execution against synthetic CIM fixtures, and continued checks after a denied CPU provider.
+- The test event loop runs interactions before USB cleanup. Mocked HID does not prove hardware timing, focus, keyboard layout or delivery.
 
-Tests check field minimization with sentinel secrets, provider failure isolation, JSON round trip, unique reports, path rejection and explicit RUN/SAVE behavior. Mocked providers do not cover all Windows drivers or permissions. `ok` means a query completed, not that the workstation is healthy.
+Windows PowerShell 5.1 and PowerShell 7 validation both passed: six PowerShell files parsed, 31 optional-host assertions, eight menu tests and all five fixture-based command checks.
 
-## Physical Flipper checklist — pending
+Installed on 2026-11-26 through qFlipper at /ext/apps/Scripts/FlipperOps.js. Read-back matched SHA-256 4345A8468ECB6344B75256578DFBF79C7600D735B30487C4A4C306D1225B63E4. Firmware remains MNTM-012. No physical launch or diagnostic execution is recorded as passed for v0.2.0; verified transfer is separate from execution acceptance.
 
-Use an authorized test workstation; record firmware version, Windows version, keyboard layout and pass/fail for each item. Never mark a simulated test as a physical pass.
+## Physical acceptance checklist — pending
 
-- [ ] Official firmware 1.5.1 and matching SD resources; app opens without errors.
-- [ ] All seven menu entries visible and navigable; dialogs fit the display.
-- [ ] Back from confirmation cancels; Back from menu and Exit stop the app.
-- [ ] App launch, selection and Cancel produce no host keystrokes.
-- [ ] Each Type action emits the exact token, never Enter, a command or RUN/SAVE.
-- [ ] USB unplug before Type shows “Nothing sent”; reconnect permits a new attempt.
-- [ ] Unplug during typing leaves an incomplete token which the host rejects; no implicit retry.
-- [ ] Repeated presses do not submit or approve a request.
-- [ ] Wrong layout/Caps Lock produces a visible mismatch that can be cancelled.
-- [ ] Windows collection only occurs after host RUN; decline SAVE creates no report.
-- [ ] Limited user/provider denial is shown as unavailable; other checks continue.
-- [ ] Saved report is valid JSON; report values never appear on the Flipper.
-- [ ] Exiting/relaunching restores USB operation; abrupt stop is recoverable.
+Record firmware, script version, Windows version, layout and observed outcome.
+- [ ] MNTM-012 / SDK 1.0 starts the menu without errors.
+- [ ] Startup, selection, Cancel, help and Back cause no PC input.
+- [ ] On an unlocked authorized US-layout desktop with Caps Lock off, Run opens visible PowerShell.
+- [ ] Each of the five choices runs only its listed local checks and leaves readable results.
+- [ ] No separate host files, downloads, administrator elevation or execution-policy changes are needed.
+- [ ] No report is automatically saved; results stay on the PC.
+- [ ] Repeated confirmation does not trigger another launch.
+- [ ] USB loss before launch sends nothing; loss during launch reports uncertainty without retry.
+- [ ] Slow startup, changed focus and keyboard-layout mismatch are recognized as unverified/failed delivery, never a successful diagnostic result.
+- [ ] Back/Exit after completion returns cleanly; qFlipper can reconnect after script exit.
+- [ ] Provider denial displays unavailable and other All-diagnostics sections continue.
 
-The app remains an initial v0.1.0 release candidate until this checklist is completed. No claim of tested Windows 10/11 matrix coverage or physical firmware certification is made.
+Do not make a public release claim until attended physical checks pass.
 
-## Momentum fix validation — 2026-11-25
+## Earlier evidence
 
-- Windows PowerShell 5.1 and PowerShell 7: parsed all five PowerShell files; 31 host assertions and seven menu tests passed in each environment.
-- Added an initialization regression test requiring the configuration-object path and built-in US layout selection.
-- Installed the corrected script at `/ext/apps/Scripts/FlipperOps.js` using qFlipper; downloaded it again and verified a byte-identical SHA-256: `5B459629B1B1F24599FEE807B68340FB8CEE160B798EE23D790C5BEBEFB56A31`.
-- Original device script backed up locally before replacement. Firmware was not changed. No device script was launched and no HID keystrokes or host diagnostics were executed during installation.
-- Physical typing acceptance remains pending. With qFlipper closed and an empty text editor focused, launch FlipperOps manually, select System overview, and choose Type. Expected: exactly `system`, without Enter. Also check Cancel, Back and Exit before testing the other four tokens. These are instructions for a later attended test, not recorded passes.
+The original v0.1.0 used token typing and required the separate host prompt. Its 31 host assertions and six original menu tests passed; physical typing initially failed.
+
+On 2026-11-25, explicit BadUSB configuration fixed the uninitialized built-in keyboard map found in tagged MNTM-012 source. Seven menu tests and 31 host assertions passed under Windows PowerShell 5.1 and PowerShell 7. The corrected device file was downloaded and hash-verified. The user subsequently confirmed that it types. This verifies the earlier typing behavior only, not the new v0.2.0 launcher.
 

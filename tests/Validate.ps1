@@ -10,3 +10,5 @@ Write-Output "PASS: parsed $($files.Count) PowerShell files"
 & (Join-Path $PSScriptRoot 'Host.Tests.ps1')
 node --test (Join-Path $PSScriptRoot 'flipper.test.cjs')
 if ($LASTEXITCODE -ne 0) { throw 'Flipper menu tests failed.' }
+& (Join-Path $PSScriptRoot 'Launch.Tests.ps1')
+
