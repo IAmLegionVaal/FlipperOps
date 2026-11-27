@@ -1,4 +1,18 @@
+# v0.4.0 acceptance - 2026-11-27
+
+Automated tests cover 25 actions, report cancellation, local-only health collection, event limits, empty/denied logs, service filters, partial provider failure, report content/privacy, repeated saves and storage failure. These use mocked providers and isolated test report folders. Device installation and physical execution of the new actions remain pending.
+
+Physical checklist: verify each new submenu choice and Back/Cancel; compare event results to Event Viewer; inspect stopped service interpretation; compare Windows Update restart status; save twice and verify separate readable reports at the printed paths. Confirm no report is written by any other action.
+
 # Validation and hardware acceptance
+
+## v0.3.0 submenus — 2026-11-26
+
+The user confirmed the v0.2.0 PowerShell launcher works. That is evidence for the preceding launch sequence, not acceptance of every new action.
+
+Windows PowerShell 5.1 and PowerShell 7 validation passed: 31 optional-host assertions, 12 menu tests, fixture execution of all 14 diagnostic payloads, and an allowlist check of six tool targets. Tests cover parent navigation, all 20 action mappings, cancellation, stale/duplicate confirmation, stage disconnects, network separation from local aggregates, fixed probe parameters and provider/probe failures. No live network probes or Windows tools were run by these tests.
+
+Physical checks still required: open each submenu, verify Cancel and Back, confirm new health results, verify each Windows tool opens, and run the three network probes on an authorized connection. Check the disclosed targets match the observed behavior. No repairs or automatic elevation should occur.
 
 ## v0.2.0 launcher — 2026-11-25
 

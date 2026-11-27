@@ -1,5 +1,11 @@
 # SDK verification
 
+## v0.3.0 submenus
+
+Four submenu views reuse the tagged submenu children API. Callbacks and the shared send helper receive explicit state/dependencies. Tool launch uses the existing badusb.press/print sequence with fixed Windows targets. No new firmware module is required. The user confirmed v0.2.0 launch works; new submenu display and resource use still require physical acceptance.
+
+Network command references: [Get-NetAdapter](https://learn.microsoft.com/en-us/powershell/module/netadapter/get-netadapter), [Test-Connection for Windows PowerShell 5.1](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/test-connection?view=powershell-5.1), [Resolve-DnsName](https://learn.microsoft.com/en-us/powershell/module/dnsclient/resolve-dnsname), [Test-NetConnection](https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection).
+
 ## v0.2.0 launcher
 
 The device now uses badusb.press for GUI+r, CTRL+a and ENTER, built-in delay for launch timing, and badusb.print for the launcher and fixed diagnostic command. It intentionally submits commands after device-side Run confirmation. It does not require the optional host token protocol. The explicit configuration-object keyboard-map fix below remains in place. Historical statements about not submitting Enter apply only to v0.1.0.
@@ -45,3 +51,10 @@ Sources: [mntm-012 BadUSB implementation](https://github.com/Next-Flip/Momentum-
 
 The tagged submenu documentation still lists an obsolete items property; the native implementation accepts children, matching this script. Starting BadUSB changes the USB profile and interrupts qFlipper; qFlipper CONNECTED/READY does not certify HID typing. Close qFlipper before manual acceptance testing.
 
+
+## v0.4.0 Windows health references
+- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent?view=powershell-5.1
+- https://learn.microsoft.com/en-us/windows/win32/wua_sdk/isysteminformation-properties
+- https://learn.microsoft.com/en-us/windows/desktop/api/Wuapi/nn-wuapi-isysteminformation
+
+No additional Flipper APIs are required. Windows Update COM failure is reported as unavailable; a false result does not rule out other restart reasons.

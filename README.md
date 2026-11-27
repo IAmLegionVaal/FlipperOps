@@ -1,22 +1,38 @@
 # FlipperOps — Portable SysAdmin Toolkit
 
-**DelTrix Technology** · v0.2.0 · MIT
+**DelTrix Technology** · v0.4.0 · MIT
 
 FlipperOps uses its Flipper menu as a BadUSB-style launcher for fixed, read-only Windows diagnostics. Select a check and confirm **Run** on the Flipper: it opens a visible Windows PowerShell window, types the selected command and presses Enter. Results remain on the PC. No host script installation or download is required.
 
-**Status: development candidate.** The earlier keyboard initialization fix was confirmed working by the user. The new application-launch sequence has automated coverage; physical launch acceptance is still pending.
+**Status: development candidate.** The user confirmed v0.2.0 PowerShell launch works. The new v0.4.0 submenus and actions have automated coverage; their physical acceptance is pending.
 
 ## Use
 
 1. Copy `flipper/FlipperOps.js` to `/ext/apps/Scripts/FlipperOps.js` using qFlipper, then close qFlipper.
 2. Use an authorized, unlocked Windows 10/11 desktop with a US keyboard layout and Caps Lock off.
-3. Launch FlipperOps on the Flipper, select a diagnostic, and review the confirmation.
+3. Launch FlipperOps on the Flipper, open a submenu, select an action, and review the confirmation.
 4. Choose **Run**. This opens PowerShell and executes immediately; **Cancel** and Back send nothing.
 5. Leave the PC keyboard and mouse alone while the launch and typing complete. Read the results in the new PowerShell window, then close it yourself.
 
 Each selection opens a new window. The script waits 750 ms for the Run dialog and five seconds for PowerShell startup, then types at 5 ms per character. Slow startup, focus changes, a locked desktop, layout mismatch, application restrictions or USB interruption can prevent completion. The device cannot verify window focus or delivery. If the result is wrong or incomplete, stop and clear the affected PC window before another attempt; there is no automatic retry.
 
 ## Menu actions
+
+The main menu has five submenus. Cancel, Back and the status Menu button return to the current submenu; Back again returns to the main menu.
+
+| Submenu | Actions |
+| --- | --- |
+| Diagnostics | The five original checks listed below |
+| Quick health check | Uptime/memory, fixed-disk space, CPU load snapshot, top 10 processes by working set, all health checks |
+| Network tests | Adapter status, ping configured gateways, DNS lookup for example.com, TCP connection to example.com:443 |
+| Windows health | Recent errors, stopped automatic services, Windows Update restart requirement, all Windows health, save local report |
+| Windows tools | Task Manager, Event Viewer, Services, Device Manager, Resource Monitor, Network Connections |
+
+Network probes run only when explicitly selected and confirmed. Their confirmation identifies the destination; they are excluded from All diagnostics and All health checks. Gateway ping sends two packets to each of at most four configured gateways. A failed ping can mean ICMP is blocked. TCP success does not certify TLS or website health, and network commands may take time to finish. Ctrl+C in PowerShell interrupts a running check.
+
+Windows tools open directly without a PowerShell window; no settings are changed automatically. Normal Windows access restrictions and prompts still apply. Health numbers are snapshots, not health verdicts. Memory values are KiB for the OS summary, GiB for disks, and MiB for process working sets.
+
+### Original diagnostics
 
 | Action | Local information shown |
 | --- | --- |
@@ -26,9 +42,17 @@ Each selection opens a new window. The script waits 750 ms for the Run dialog an
 | DNS config | Configured DNS servers; no DNS lookups or reachability tests |
 | All diagnostics | All four sections, with provider failures handled independently |
 
-Queries use built-in Windows PowerShell 5.1 and CIM, without administrator elevation, execution-policy changes, downloads, active network probes, repairs or automatic report saving. Provider denial is displayed as unavailable. PowerShell and Windows may retain normal command history or audit logs.
+Diagnostic queries use built-in Windows PowerShell 5.1, CIM and Windows networking commands, without automatic administrator elevation, execution-policy changes, downloads, repairs or unrequested report saving. Network probes are opt-in as described above. Provider denial is displayed as unavailable. PowerShell and Windows may retain normal command history or audit logs.
 
 **There is no return channel:** “Command sent” does not prove execution succeeded. Results are not displayed on the Flipper.
+
+## Windows health and saved reports
+
+Recent errors shows the newest 20 critical/error records per System and Application log from the last 24 hours: timestamp, event ID, provider and level. Event message bodies and the Security log are excluded. No matching events is distinct from access denied/unavailable. Stopped automatic services are candidates for investigation, not proof of failure (delayed/trigger starts can be normal). Restart status covers Windows Update only.
+
+**Windows health > Save local report > Run** writes a new dated, uniquely named text file under `%LOCALAPPDATA%\FlipperOps\Reports`. It collects fresh system overview, disk space and all Windows health checks; it does not save earlier console output, process lists or IP/DNS details. The console prints the full path. Individual unavailable checks are recorded and remaining checks continue. A storage failure is reported and may leave a partial file. Reports inherit folder permissions, are not encrypted and should be reviewed before sharing. This location is normally local; redirection, backup and synchronization settings remain outside FlipperOps control.
+
+Typing the report command can take roughly half a minute. Keep focus unchanged until finished. No report is created by the other menu actions.
 
 ## Optional host reporting tool
 
@@ -38,7 +62,7 @@ Reports may contain internal addresses and hardware details. Keep them in a priv
 
 ## Development
 
-`tests/Validate.ps1` checks PowerShell syntax, 31 optional-host assertions, menu behavior and the exact embedded diagnostic commands using fixtures. Node.js 22+ is needed only for development tests. `scripts/Package.ps1` builds a portable package from a fresh checkout.
+`tests/Validate.ps1` checks PowerShell syntax, 31 optional-host assertions, 13 menu tests, 19 PowerShell payloads using fixtures, and six fixed tool targets. Tests do not send network probes or open Windows tools. Node.js 22+ is needed only for development tests. `scripts/Package.ps1` builds a portable package from a fresh checkout.
 
 [Architecture](docs/ARCHITECTURE.md) · [SDK verification](docs/SDK.md) · [Testing and physical acceptance](docs/TESTING.md) · [Security](SECURITY.md)
 

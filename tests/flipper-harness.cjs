@@ -14,7 +14,8 @@ function app(scenario = () => {}, options = {}) {
   function emit(event, value) {
     assert.ok(active, 'events must run before USB cleanup');
     const { fn, args } = subscriptions.get(event);
-    vm.runInNewContext('(' + fn.toString() + ')', { delay })({}, value, ...args);
+    const isolatedArgs = args.map(arg => typeof arg === 'function' ? vm.runInNewContext('(' + arg.toString() + ')', { delay }) : arg);
+    vm.runInNewContext('(' + fn.toString() + ')', { delay })({}, value, ...isolatedArgs);
   }
   function delay(ms) { actions.push(['delay', ms]); if (options.onDelay) connected = options.onDelay(ms, connected); }
   function hid(kind, ...args) {
@@ -33,7 +34,7 @@ function app(scenario = () => {}, options = {}) {
     }
   };
   const api = { views, actions, imports,
-    choose: i => emit(views[0].chosen, i), confirm: b => emit(views[1].input, b),
+    choose: i => emit(views[0].chosen, i), pick: i => emit(current.chosen, i), confirm: b => emit(views[1].input, b),
     back: () => emit(modules.gui.viewDispatcher.navigation), menu: () => emit(views[2].input, 'center'),
     get current() { return current; }, get stopped() { return stopped; }, get setupOptions() { return setupOptions; } };
   vm.runInNewContext(source, { delay,
@@ -44,9 +45,21 @@ function app(scenario = () => {}, options = {}) {
 }
 function commands() {
   return [0,1,2,3,4].map(index => {
-    const a = app(a => { a.choose(index); a.confirm('right'); });
+    const a = app(a => { a.choose(0); a.pick(index); a.confirm('right'); });
     return a.actions.filter(x => x[0] === 'print')[1][1];
   });
 }
-module.exports = { app, commands, source };
-if (require.main === module) process.stdout.write(JSON.stringify(commands()));
+function manifest() {
+  const results = [];
+  [5,5,4,6,5].forEach((count, section) => {
+    for (let index = 0; index < count; index++) {
+      let label, notice;
+      const a = app(a => { a.choose(section); a.pick(index); label = a.current.props.header; notice = a.current.props.text; a.confirm('right'); });
+      const prints = a.actions.filter(x => x[0] === 'print');
+      results.push({ section, index, label, notice, kind: prints.length === 2 ? 'ps' : 'tool', command: prints.at(-1)[1] });
+    }
+  });
+  return results;
+}
+module.exports = { app, commands, manifest, source };
+if (require.main === module) process.stdout.write(JSON.stringify(process.argv.includes('--all') ? manifest() : commands()));

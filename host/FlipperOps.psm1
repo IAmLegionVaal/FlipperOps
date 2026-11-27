@@ -1,4 +1,4 @@
-# FlipperOps 0.2.0 | DelTrix Technology | MIT
+# FlipperOps 0.4.0 | DelTrix Technology | MIT
 Set-StrictMode -Version Latest
 
 function Resolve-FlipperOpsSelection {
@@ -73,7 +73,7 @@ function Invoke-FlipperOpsDiagnostics {
     [pscustomobject]@{
         SchemaVersion = 1
         Product = 'FlipperOps'
-        Version = '0.2.0'
+        Version = '0.4.0'
         Publisher = 'DelTrix Technology'
         GeneratedUtc = [DateTime]::UtcNow.ToString('o')
         Selection = $selectionId
@@ -116,7 +116,7 @@ function Save-FlipperOpsReport {
 function Start-FlipperOpsSession {
     [CmdletBinding()]
     param([string]$ReportDirectory = (Join-Path $env:LOCALAPPDATA 'FlipperOps\Reports'))
-    Write-Host 'FlipperOps 0.2.0 - DelTrix Technology'
+    Write-Host 'FlipperOps 0.4.0 - DelTrix Technology'
     Write-Host 'Read-only local diagnostics. No admin required. Ctrl+C exits.'
     Write-Host 'Reports may include internal IP addresses and hardware details.'
     Write-Host 'Keep the report directory outside any sync, backup or shared folder.'
