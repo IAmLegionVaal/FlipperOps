@@ -1,20 +1,20 @@
 # FlipperOps — Portable SysAdmin Toolkit
 
-**DelTrix Technology** · v0.4.0 · MIT
+**Created by Dewald** · v0.4.1 · MIT
 
 FlipperOps uses its Flipper menu as a BadUSB-style launcher for fixed, read-only Windows diagnostics. Select a check and confirm **Run** on the Flipper: it opens a visible Windows PowerShell window, types the selected command and presses Enter. Results remain on the PC. No host script installation or download is required.
 
-**Status: development candidate.** The user confirmed v0.2.0 PowerShell launch works. The new v0.4.0 submenus and actions have automated coverage; their physical acceptance is pending.
+**Status: development candidate.** The user confirmed v0.2.0 PowerShell launch works. The new v0.4.1 submenus and actions have automated coverage; startup, Diagnostics/Windows health navigation, Cancel, Back, clean exit and a second startup were verified on MNTM-012. Command execution after the memory fix remains pending.
 
 ## Use
 
-1. Copy `flipper/FlipperOps.js` to `/ext/apps/Scripts/FlipperOps.js` using qFlipper, then close qFlipper.
+1. Copy BOTH `flipper/FlipperOps.js` and `flipper/FlipperOps-0.4.1.dat` to `/ext/apps/Scripts/` using qFlipper. Keep their names unchanged, then close qFlipper.
 2. Use an authorized, unlocked Windows 10/11 desktop with a US keyboard layout and Caps Lock off.
 3. Launch FlipperOps on the Flipper, open a submenu, select an action, and review the confirmation.
 4. Choose **Run**. This opens PowerShell and executes immediately; **Cancel** and Back send nothing.
 5. Leave the PC keyboard and mouse alone while the launch and typing complete. Read the results in the new PowerShell window, then close it yourself.
 
-Each selection opens a new window. The script waits 750 ms for the Run dialog and five seconds for PowerShell startup, then types at 5 ms per character. Slow startup, focus changes, a locked desktop, layout mismatch, application restrictions or USB interruption can prevent completion. The device cannot verify window focus or delivery. If the result is wrong or incomplete, stop and clear the affected PC window before another attempt; there is no automatic retry.
+Each selection opens a new window. After Run it initializes USB HID and waits 1.5 seconds for enumeration. It then waits 750 ms for the Run dialog and five seconds for PowerShell startup, then types at 5 ms per character. Slow startup, focus changes, a locked desktop, layout mismatch, application restrictions or USB interruption can prevent completion. The device cannot verify window focus or delivery. If the result is wrong or incomplete, stop and clear the affected PC window before another attempt; there is no automatic retry.
 
 ## Menu actions
 
@@ -60,11 +60,19 @@ The `host/` scripts remain available for manually entered selections and optiona
 
 Reports may contain internal addresses and hardware details. Keep them in a private local folder outside synchronization or sharing. The host rejects UNC/mapped network paths, alternate streams, reparse points and known OneDrive roots; this cannot detect every backup or synchronization product.
 
+## Memory fix in v0.4.1
+
+The user reported an out-of-memory reboot each time v0.4.0 opened. The former script embedded all commands and built eight GUI views. This version keeps commands in a separate data file, reads at most 256 bytes at a time, and reuses one section view (four GUI views total). Neither HID nor storage is loaded during menu startup; both are loaded only after Run. Command-file size, header, selected-command checksum and printable ASCII are checked before sending keys. This checksum detects accidental corruption, not malicious modifications; treat the data file as executable instructions and install it only from trusted source.
+
+The whole command is preflighted, then streamed from the same open file. A missing, mismatched or truncated file causes an error rather than input. A read failure or USB loss while sending suppresses the final Enter and requires inspecting/clearing the PC. Firmware memory behavior still requires a physical startup check; mocked tests cannot establish a memory ceiling.
+
 ## Development
 
-`tests/Validate.ps1` checks PowerShell syntax, 31 optional-host assertions, 13 menu tests, 19 PowerShell payloads using fixtures, and six fixed tool targets. Tests do not send network probes or open Windows tools. Node.js 22+ is needed only for development tests. `scripts/Package.ps1` builds a portable package from a fresh checkout.
+`scripts/Build-Menu.cjs` generates the menu and data file from `flipper/actions.json` and `flipper/menu.template.js`. Regenerate both together after changes.
+
+`tests/Validate.ps1` checks PowerShell syntax, 31 optional-host assertions, 17 menu tests, 19 PowerShell payloads using fixtures, and six fixed tool targets. Tests do not send network probes or open Windows tools. Node.js 22+ is needed only for development tests. `scripts/Package.ps1` builds a portable package from a fresh checkout.
 
 [Architecture](docs/ARCHITECTURE.md) · [SDK verification](docs/SDK.md) · [Testing and physical acceptance](docs/TESTING.md) · [Security](SECURITY.md)
 
-FlipperOps is an independent DelTrix Technology project, not an official Flipper Devices product.
+FlipperOps is an independent project created by Dewald, not an official Flipper Devices product.
 

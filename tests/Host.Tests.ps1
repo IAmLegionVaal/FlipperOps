@@ -91,3 +91,4 @@ Start-FlipperOpsSession
 Assert ((& $module { $script:saves }) -eq 1) 'Explicit SAVE persists once'
 Import-Module $modulePath -Force
 Write-Output "PASS: $script:Passed host assertions"
+

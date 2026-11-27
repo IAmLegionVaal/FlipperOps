@@ -24,3 +24,6 @@ For vulnerabilities, use private vulnerability reporting if available or contact
 
 
 Windows health reads System/Application event metadata (not message bodies), stopped automatic service fields and Windows Update restart status. Save local report writes system/disk/health results into `%LOCALAPPDATA%/FlipperOps/Reports` with a timestamp and unique suffix, using CreateNew to prevent replacement. Files inherit permissions and are not encrypted; backup/redirection may affect storage. No report is uploaded. Failed writes can leave partial files.
+
+## v0.4.1 command data
+The matching .dat file is executable command data, not an untrusted import format. Its version/size and per-command additive checksum detect accidental mismatch/corruption, not malicious edits. Selected commands are preflighted before HID setup and streamed in 256-byte chunks from a read-only file handle. Missing/invalid data sends no keystrokes. Read/USB interruption suppresses the final Enter; inspect and clear any partial PC input before retrying. Startup and navigation do not load HID or open the command file.

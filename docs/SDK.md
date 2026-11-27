@@ -58,3 +58,9 @@ The tagged submenu documentation still lists an obsolete items property; the nat
 - https://learn.microsoft.com/en-us/windows/desktop/api/Wuapi/nn-wuapi-isysteminformation
 
 No additional Flipper APIs are required. Windows Update COM failure is reported as unavailable; a false result does not rule out other restart reasons.
+
+## v0.4.1 memory fix
+Verified against mntm-012 SDK declarations: storage.openFile(path, "r", "open_existing"), File.size/read("ascii", count)/seekAbsolute/close; gui View.setChildren. File open returns undefined on failure. Sources:
+- https://github.com/Next-Flip/Momentum-Firmware/blob/mntm-012/applications/system/js_app/packages/fz-sdk/storage/index.d.ts
+- https://github.com/Next-Flip/Momentum-Firmware/blob/mntm-012/applications/system/js_app/packages/fz-sdk/gui/index.d.ts
+- https://github.com/Next-Flip/Momentum-Firmware/blob/mntm-012/applications/system/js_app/packages/fz-sdk/gui/submenu.d.ts

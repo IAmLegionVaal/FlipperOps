@@ -6,8 +6,8 @@ const select = (a, section = 0, index = 0) => { a.choose(section); a.pick(index)
 test('silent startup, five sections and clean exit', () => {
   const a = app(a => { assert.equal(a.current, a.views[0]); assert.deepEqual(input(a), []); a.choose(6); assert.ok(a.stopped); });
   assert.equal(a.views[0].children.length, 7);
-  assert.deepEqual(a.views.slice(3).map(v => v.children.length), [5,5,4,6,5]);
-  assert.deepEqual(a.actions, [['setup'], ['release'], ['quit']]);
+  assert.equal(a.views.length,4); assert.ok(!a.imports.includes('badusb')); assert.ok(!a.imports.includes('storage')); assert.equal(a.reads,0);
+  assert.deepEqual(a.actions, []);
 });
 test('all 25 actions show confirmation and send exactly their own command', () => {
   const catalog = manifest(); assert.equal(catalog.length, 25);
@@ -19,11 +19,10 @@ test('all 25 actions show confirmation and send exactly their own command', () =
       assert.deepEqual(sent.slice(0,2), [['press','GUI','r'], ['press','CTRL','a']]);
       if (item.kind === 'ps') {
         assert.deepEqual(sent[2], ['print','powershell.exe -NoLogo -NoProfile -NoExit',20]);
-        assert.deepEqual(sent[3], ['press','ENTER']); assert.deepEqual(sent[4], ['print',item.command,5]);
-        assert.equal(sent.length, 6);
+        assert.deepEqual(sent[3], ['press','ENTER']); assert.equal(sent.slice(4,-1).map(x=>x[1]).join(''),item.command); assert.ok(sent.slice(4,-1).every(x=>x[0]==='print'&&x[2]===5&&x[1].length<=256));
       } else {
         assert.deepEqual(sent[2], ['print',item.command,20]); assert.equal(sent.length, 4);
-        assert.deepEqual(a.actions.filter(x => x[0] === 'delay'), [['delay',750]]);
+        assert.deepEqual(a.actions.filter(x => x[0] === 'delay'), [['delay',1500],['delay',750]]);
       }
       assert.deepEqual(sent.at(-1), ['press','ENTER']);
       a.confirm('right'); assert.deepEqual(input(a), sent);
@@ -33,10 +32,10 @@ test('all 25 actions show confirmation and send exactly their own command', () =
 test('Cancel, Back and status return to the correct submenu', () => {
   for (let section = 0; section < 5; section++) {
     app(a => {
-      select(a, section); a.confirm('left'); assert.equal(a.current, a.views[3+section]);
-      a.pick(0); a.back(); assert.equal(a.current, a.views[3+section]);
+      select(a, section); a.confirm('left'); assert.equal(a.current, a.views[1]);
+      a.pick(0); a.back(); assert.equal(a.current, a.views[1]);
       assert.deepEqual(input(a), []);
-      a.pick(0); a.confirm('right'); a.menu(); assert.equal(a.current, a.views[3+section]);
+      a.pick(0); a.confirm('right'); a.menu(); assert.equal(a.current, a.views[1]);
       a.back(); assert.equal(a.current, a.views[0]); a.back(); assert.ok(a.stopped);
     });
   }
@@ -82,7 +81,7 @@ test('incompatible SDK fails before starting', () => {
   assert.throws(()=>app(()=>assert.fail('must not start'),{compatible:false}),/needs JS SDK/);
 });
 test('explicit setup preserves built-in keyboard mapping', () => {
-  const a=app(); assert.ok(a.setupOptions); assert.equal(a.setupOptions.vid,0x046D); assert.equal(a.setupOptions.pid,0xC529); assert.equal(a.setupOptions.layoutPath,undefined);
+  const a=app(a=>{select(a);a.confirm('right');}); assert.ok(a.setupOptions); assert.equal(a.setupOptions.vid,0x046D); assert.equal(a.setupOptions.pid,0xC529); assert.equal(a.setupOptions.layoutPath,undefined);
 });
 test('legacy diagnostics remain available; commands are plain single-line text', () => {
   assert.deepEqual(commands().map(s=>(s.match(/Get-CimInstance/g)||[]).length),[1,2,1,1,5]);
@@ -103,3 +102,22 @@ test('report writes are opt-in and Windows health has no network probes', () => 
   for (const item of m.filter(x=>x!==report)) assert.doesNotMatch(item.command,/IO.File|StreamWriter|CreateDirectory/);
   app(a=>{select(a,4,4);a.confirm('left');assert.deepEqual(input(a),[]);});
 });
+
+test('missing, corrupt, truncated or unseekable command data sends nothing',()=>{
+ for(const failure of ['missing','corrupt','shortRead','seekFailure']){
+  const a=app(a=>{select(a);a.confirm('right');assert.deepEqual(input(a),[]);assert.match(a.current.props.text,/Nothing sent/);},{[failure]:true});
+  assert.equal(a.opened,false);assert.equal(a.setupOptions,undefined);
+ }
+});
+test('file read failure during send suppresses final Enter and releases resources',()=>{
+ const a=app(a=>{select(a);a.confirm('right');assert.equal(input(a).filter(x=>x[0]==='press'&&x[1]==='ENTER').length,1);assert.match(a.current.props.text,/interrupted/);},{shortDuringSend:true});
+ assert.equal(a.opened,false);assert.deepEqual(a.actions.slice(-2),[['release'],['quit']]);
+});
+test('menus reuse four views over repeated navigation and send cycles',()=>{
+ const a=app(a=>{for(let cycle=0;cycle<10;cycle++){for(let group=0;group<5;group++){select(a,group);a.confirm('right');a.menu();a.back();}}});
+ assert.equal(a.views.length,4);assert.equal(a.opened,false);
+ assert.equal(a.actions.filter(x=>x[0]==='setup').length,50);
+ assert.equal(a.actions.filter(x=>x[0]==='quit').length,50);
+});
+
+test('startup source stays small and has no embedded diagnostic bodies',()=>{assert.ok(Buffer.byteLength(source)<8500);assert.doesNotMatch(source,/Get-CimInstance|Get-WinEvent|Test-NetConnection|IO.StreamWriter/);});

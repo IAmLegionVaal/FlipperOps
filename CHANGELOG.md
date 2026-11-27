@@ -1,3 +1,11 @@
+# v0.4.1 - 2026-11-27 (memory fix candidate)
+
+- Uses "Created by Dewald" attribution throughout the current project.
+- Responds to user-confirmed out-of-memory crashes opening v0.4.0.
+- Moves command strings off the JS heap into a versioned SD-card data file; streams selected commands in 256-byte chunks.
+- Reuses one submenu; GUI view count drops from eight to four. Delays storage/HID module loading until Run.
+- Adds data preflight, corruption/missing-file handling, bounded-read tests and repeated-navigation tests.
+
 # v0.4.0 - 2026-11-27 (development candidate)
 
 - Added Windows health submenu with recent System/Application error metadata, stopped automatic services and Windows Update restart status.
@@ -28,7 +36,7 @@
 
 ## 0.1.0 — 2026-11-24
 
-Initial release candidate by DelTrix Technology.
+Initial release candidate. Created by Dewald.
 
 - Interactive official-firmware JavaScript menu with confirmation, Back, Help and Exit.
 - USB sends fixed selection words only; host must submit and confirm RUN.

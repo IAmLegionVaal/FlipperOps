@@ -1,5 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
+node (Join-Path $root 'scripts/Build-Menu.cjs') --check
+if ($LASTEXITCODE -ne 0) { throw 'Generated menu mismatch.' }
 $files = Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object Extension -in '.ps1','.psm1'
 foreach ($file in $files) {
     $tokens = $null; $parseErrors = $null
