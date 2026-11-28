@@ -4,7 +4,7 @@
 
 FlipperOps uses its Flipper menu as a BadUSB-style launcher for fixed, read-only Windows diagnostics. Select a check and confirm **Run** on the Flipper: it opens a visible Windows PowerShell window, types the selected command and presses Enter. Results remain on the PC. No host script installation or download is required.
 
-**Status: development candidate.** The user confirmed v0.2.0 PowerShell launch works. The new v0.4.1 submenus and actions have automated coverage; startup, Diagnostics/Windows health navigation, Cancel, Back, clean exit and a second startup were verified on MNTM-012. Command execution after the memory fix remains pending.
+**Status: development candidate.** The user confirmed v0.2.0 PowerShell launch works. The new v0.4.1 submenus and actions have automated coverage; startup, Diagnostics/Windows health navigation, Cancel, Back, clean exit and a second startup were verified on MNTM-012. Command execution after the memory fix remains pending, and the final attribution-only build has not been installed or verified on a physical device.
 
 ## Use
 
@@ -64,7 +64,7 @@ Reports may contain internal addresses and hardware details. Keep them in a priv
 
 The user reported an out-of-memory reboot each time v0.4.0 opened. The former script embedded all commands and built eight GUI views. This version keeps commands in a separate data file, reads at most 256 bytes at a time, and reuses one section view (four GUI views total). Neither HID nor storage is loaded during menu startup; both are loaded only after Run. Command-file size, header, selected-command checksum and printable ASCII are checked before sending keys. This checksum detects accidental corruption, not malicious modifications; treat the data file as executable instructions and install it only from trusted source.
 
-The whole command is preflighted, then streamed from the same open file. A missing, mismatched or truncated file causes an error rather than input. A read failure or USB loss while sending suppresses the final Enter and requires inspecting/clearing the PC. Firmware memory behavior still requires a physical startup check; mocked tests cannot establish a memory ceiling.
+The whole command is preflighted, then streamed from the same open file. A missing, mismatched or truncated file causes an error rather than input. A read failure or USB loss while sending suppresses the final Enter and requires inspecting/clearing the PC. Startup of the memory-fix build was observed twice on MNTM-012; native peak memory during real command transmission and the final attribution-only build remain unverified. Mocked tests cannot establish a memory ceiling.
 
 ## Development
 
@@ -72,7 +72,7 @@ The whole command is preflighted, then streamed from the same open file. A missi
 
 `tests/Validate.ps1` checks PowerShell syntax, 31 optional-host assertions, 17 menu tests, 19 PowerShell payloads using fixtures, and six fixed tool targets. Tests do not send network probes or open Windows tools. Node.js 22+ is needed only for development tests. `scripts/Package.ps1` builds a portable package from a fresh checkout.
 
-[Architecture](docs/ARCHITECTURE.md) · [SDK verification](docs/SDK.md) · [Testing and physical acceptance](docs/TESTING.md) · [Security](SECURITY.md)
+[Architecture](docs/ARCHITECTURE.md) · [SDK verification](docs/SDK.md) · [Testing and physical acceptance](docs/TESTING.md) · [Security](SECURITY.md) · [v0.4.1 pre-release notes](docs/RELEASE-v0.4.1.md)
 
 FlipperOps is an independent project created by Dewald, not an official Flipper Devices product.
 

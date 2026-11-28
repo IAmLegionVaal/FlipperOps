@@ -4,7 +4,7 @@ Use FlipperOps only on machines you own or are authorized to administer.
 
 ## Device launcher
 
-In v0.4.0, choosing **Run** on the Flipper authorizes immediate execution of the selected fixed action: diagnostics in visible PowerShell or opening a Windows tool. There is no additional PC-side RUN prompt in this mode. Cancel, Back and help do not launch commands.
+In the v0.4.1 device launcher, choosing **Run** on the Flipper authorizes immediate execution of the selected fixed action: diagnostics in visible PowerShell or opening a Windows tool. There is no additional PC-side RUN prompt in this mode. Cancel, Back and help do not launch commands.
 
 The diagnostic commands query OS, CPU, disk-capacity, process memory and IP/DNS configuration fields. They do not read credentials, browser data, Wi-Fi keys, product keys, recovery keys, private keys, authentication tokens, command history or security-event contents. They do not download software, upload results, automatically elevate privileges, change policies, make repairs or install persistence.
 

@@ -1,6 +1,8 @@
 # Architecture
 
-## Device launcher (v0.3.0)
+## Device launcher (historical v0.3.0 design)
+
+For the current five-submenu, streamed command implementation, see the v0.4.0 and v0.4.1 sections below. The historical description is retained for context.
 
 The root menu leads to four prebuilt submenu views: Diagnostics, Quick health check, Network tests and Windows tools. Each submenu maps fixed indices to an action table. Cancel and Back return to the parent submenu; Back from there returns to the root. Events from stale views and invalid indices are ignored. The send helper and all callback dependencies are explicit mJS arguments.
 
@@ -24,7 +26,7 @@ The separate host module retains exact token dispatch, local read-only collector
 
 The optional report includes product/version/time/selection and minimized results. Its local-path checks reduce accidental network or sync writes but are not an adversarial filesystem boundary.
 
-Neither mode uploads results or provides a PC-to-Flipper return channel. The launcher does not intentionally save reports; Windows and PowerShell may create their normal history or audit records.
+Neither mode uploads results or provides a PC-to-Flipper return channel. The v0.3.0 launcher did not intentionally save reports; v0.4.0 and later can save an explicit local report. Windows and PowerShell may create their normal history or audit records.
 
 
 ## v0.4.0 additions

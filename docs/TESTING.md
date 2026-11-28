@@ -2,11 +2,11 @@
 
 The user reported repeat out-of-memory reboots opening v0.4.0. The fix moves all command bodies into a separate SD-card data file (256-byte reads), reuses one submenu and defers storage/HID module loading until Run. Script source shrank from 25,308 bytes to approximately 8 KB; view count fell from eight to four.
 
-Device verification on Ofriac / COM3 / MNTM-012 (build 31 DEC 2025): the memory-fix script and data file were uploaded and downloaded back with matching SHA-256 hashes. The menu opened twice without rebooting. Diagnostics and Windows health opened; confirmation, Cancel, Back and clean exit worked. No Run action or PC payload was executed. The subsequent attribution-only edit is validated automatically; it has not been uploaded to the device.
+Device verification on MNTM-012 (build 31 DEC 2025): the memory-fix script and data file were uploaded and downloaded back with matching SHA-256 hashes. The menu opened twice without rebooting. Diagnostics and Windows health opened; confirmation, Cancel, Back and clean exit worked. No Run action or PC payload was executed. The subsequent attribution-only edit is validated automatically; it has not been uploaded to the device.
 
 Automated validation covers 17 menu tests, all 25 action mappings, 31 optional-host assertions and fixture execution of the 19 PowerShell commands. New checks cover a bounded startup source, no storage/HID load at startup, reads capped at 256 bytes, missing/corrupt/truncated data, read failure during sending, final-Enter suppression, file closure and 50 repeated navigation/send cycles using four views. These mocks do not prove native peak memory during actual command transmission.
 
-Remaining manual acceptance: close qFlipper, launch the menu, run a short diagnostic, then the longer Save local report action; verify output and repeated Run behavior. This verifies deferred HID enumeration, real SD-card streaming and memory under sending load. Do not mark command execution accepted until checked.
+Remaining manual acceptance: install both matching final v0.4.1 files, verify the Help attribution, close qFlipper, launch the menu, run a short diagnostic, then the longer Save local report action; verify output and repeated Run behavior. This verifies deferred HID enumeration, real SD-card streaming and memory under sending load. Do not mark command execution accepted until checked.
 
 # v0.4.0 acceptance - 2026-11-27
 
