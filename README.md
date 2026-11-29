@@ -84,3 +84,7 @@ FlipperOps is an independent project created by Dewald, not an official Flipper 
 Created by Dewald. The Windows health submenu adds local domain-membership flags, Windows Time service status and one Hello policy location. These checks do not validate a domain trust channel, measure clock offset, calculate resultant policy or perform PIN re-enrollment. Provider denial is unavailable/unknown, not success. No directory, tenant or network queries are added. The optional host script retains its original four collectors.
 
 The original 256-byte streaming, four reusable views, preflight checks and visible Run confirmation are retained. Older command data remains in source history; install only the matching 0.5.0 pair. No v0.5.0 physical command-delivery, keyboard-focus or peak-memory claim is made. Complete [the acceptance runbook](docs/RELEASE-v0.5.0.md) before treating this as a stable release.
+
+## Detailed operating reference
+
+[Version 0.5.0 operator guide](docs/OPERATOR-GUIDE-v0.5.0.md) covers installation pairing, execution timing, result interpretation, failure handling and physical acceptance records.
