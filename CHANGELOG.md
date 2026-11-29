@@ -1,3 +1,7 @@
+# v0.5.0 — 2026-11-29 (development candidate)
+
+Created by Dewald. Added three passive membership/time-service/Hello-policy observations. Preserved streamed command delivery and explicit Run. Mock validation only; physical acceptance pending.
+
 # v0.4.1 - 2026-11-27 (memory fix candidate)
 
 - Uses "Created by Dewald" attribution throughout the current project.

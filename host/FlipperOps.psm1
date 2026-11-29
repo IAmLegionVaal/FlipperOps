@@ -1,4 +1,4 @@
-# FlipperOps 0.4.1 | Created by Dewald | MIT
+# FlipperOps 0.5.0 | Created by Dewald | MIT
 Set-StrictMode -Version Latest
 
 function Resolve-FlipperOpsSelection {
@@ -73,7 +73,7 @@ function Invoke-FlipperOpsDiagnostics {
     [pscustomobject]@{
         SchemaVersion = 1
         Product = 'FlipperOps'
-        Version = '0.4.1'
+        Version = '0.5.0'
         Publisher = 'Dewald'
         GeneratedUtc = [DateTime]::UtcNow.ToString('o')
         Selection = $selectionId
@@ -116,7 +116,7 @@ function Save-FlipperOpsReport {
 function Start-FlipperOpsSession {
     [CmdletBinding()]
     param([string]$ReportDirectory = (Join-Path $env:LOCALAPPDATA 'FlipperOps\Reports'))
-    Write-Host 'FlipperOps 0.4.1 - Created by Dewald'
+    Write-Host 'FlipperOps 0.5.0 - Created by Dewald'
     Write-Host 'Read-only local diagnostics. No admin required. Ctrl+C exits.'
     Write-Host 'Reports may include internal IP addresses and hardware details.'
     Write-Host 'Keep the report directory outside any sync, backup or shared folder.'

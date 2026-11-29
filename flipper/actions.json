@@ -149,6 +149,24 @@
       "kind": "ps",
       "command": "try { if(!$env:LOCALAPPDATA){throw 'Local AppData unavailable'}; $folder=[IO.Path]::Combine($env:LOCALAPPDATA,'FlipperOps','Reports'); [IO.Directory]::CreateDirectory($folder) | Out-Null; $path=[IO.Path]::Combine($folder,('FlipperOps-'+(Get-Date -Format 'yyyyMMdd-HHmmss')+'-'+[guid]::NewGuid().ToString('N')+'.txt')); $text=(& { Write-Output 'FlipperOps 0.4.0 local report'; Write-Output '--- System overview ---'; try { Get-CimInstance Win32_OperatingSystem -OperationTimeoutSec 15 -ErrorAction Stop | Select-Object Caption,Version,BuildNumber,OSArchitecture,LastBootUpTime,TotalVisibleMemorySize,FreePhysicalMemory | Format-List | Out-String -Width 180 } catch { Write-Output 'System data unavailable, denied or timed out.' }; Write-Output '--- Fixed disk capacity ---'; try { Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' -OperationTimeoutSec 15 -ErrorAction Stop | Select-Object DeviceID,@{n='SizeGiB';e={[math]::Round($_.Size/1GB,1)}},@{n='FreeGiB';e={[math]::Round($_.FreeSpace/1GB,1)}},@{n='FreePercent';e={if($_.Size -gt 0){[math]::Round(100*$_.FreeSpace/$_.Size,1)}}} | Format-Table -AutoSize | Out-String -Width 180 } catch { Write-Output 'Disk capacity unavailable.' }; Write-Output '--- Critical/errors: System and Application, last 24 hours, newest 20 each ---'; foreach($log in @('System','Application')){Write-Output $log; try { Get-WinEvent -FilterHashtable @{LogName=$log;Level=1,2;StartTime=(Get-Date).AddDays(-1)} -MaxEvents 20 -ErrorAction Stop | Select-Object TimeCreated,Id,ProviderName,LevelDisplayName | Format-Table -AutoSize | Out-String -Width 180 } catch { if($_.FullyQualifiedErrorId -like 'NoMatchingEventsFound*'){Write-Output 'No matching events.'}else{Write-Output 'Event log unavailable or access denied.'} }}; Write-Output '--- Automatic services currently stopped (not necessarily failures) ---'; try { $stopped=@(Get-CimInstance Win32_Service -Filter \"StartMode='Auto' AND State='Stopped'\" -OperationTimeoutSec 15 -ErrorAction Stop); if($stopped.Count -eq 0){Write-Output 'No stopped automatic services.'}; $stopped | Select-Object Name,DisplayName,State,StartMode,ExitCode | Format-Table -AutoSize | Out-String -Width 180; Write-Output 'Trigger-start and delayed services may be stopped normally. No services changed.' } catch { Write-Output 'Service status unavailable.' }; Write-Output '--- Windows Update restart requirement ---'; try { $update=New-Object -ComObject Microsoft.Update.SystemInfo -ErrorAction Stop; Write-Output ('Update restart required: '+$update.RebootRequired); Write-Output 'This checks Windows Update only, not every possible restart reason.' } catch { Write-Output 'Update restart status unavailable.' }; } | Out-String -Width 180); $stream=$null; $writer=$null; try { $stream=[IO.File]::Open($path,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None); $writer=New-Object IO.StreamWriter($stream); $writer.Write($text); $writer.Flush() } finally { if($writer){$writer.Dispose()}elseif($stream){$stream.Dispose()} }; Write-Host ('Report saved: '+$path); Write-Host 'Review before sharing. Results may include device and service details.' } catch { Write-Host 'Report could not be completed. Check storage/access; a partial file may exist.' }; ",
       "notice": "Writes report on PC\nLocal AppData folder\nSystem + health data"
+    },
+    {
+      "label": "Domain membership state",
+      "kind": "ps",
+      "notice": "Local read-only check\nNo network requests\nUnknown is not healthy",
+      "command": "Write-Host '--- Local domain membership (not a trust-channel test) ---'; try { Get-CimInstance Win32_ComputerSystem -OperationTimeoutSec 15 -ErrorAction Stop | Select-Object PartOfDomain,DomainRole | Format-List | Out-Host; Write-Host 'No domain name, account, credentials or directory query collected. Membership does not prove trust health.' } catch { Write-Host 'Local membership unavailable or denied.' }; "
+    },
+    {
+      "label": "Time service state",
+      "kind": "ps",
+      "notice": "Local read-only check\nNo network requests\nUnknown is not healthy",
+      "command": "Write-Host '--- Local Windows Time service (not a clock-offset test) ---'; try { Get-Service -Name W32Time -ErrorAction Stop | Select-Object Status,StartType | Format-List | Out-Host; Write-Host 'Service status does not prove time synchronization. No resync, peer lookup or network request performed.' } catch { Write-Host 'Time service state unavailable or denied.' }; "
+    },
+    {
+      "label": "Hello policy observation",
+      "kind": "ps",
+      "notice": "Local read-only check\nNo network requests\nUnknown is not healthy",
+      "command": "Write-Host '--- Local Hello policy observation ---'; try { $policy=Get-ItemProperty -LiteralPath 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\PassportForWork' -Name Enabled -ErrorAction Stop; if($policy.Enabled -eq 0){Write-Host 'Observed Enabled: false'}elseif($policy.Enabled -eq 1){Write-Host 'Observed Enabled: true'}else{Write-Host 'Observed Enabled: unknown'}; Write-Host 'One policy location only; verify effective GPO and MDM precedence separately. No PIN or TPM changes.' } catch { Write-Host 'Hello policy unknown: absent, unavailable or denied.' }; "
     }
   ],
   "groups": [
@@ -199,7 +217,10 @@
         21,
         22,
         23,
-        24
+        24,
+        25,
+        26,
+        27
       ]
     }
   ]

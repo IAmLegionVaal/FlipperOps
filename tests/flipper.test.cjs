@@ -9,8 +9,8 @@ test('silent startup, five sections and clean exit', () => {
   assert.equal(a.views.length,4); assert.ok(!a.imports.includes('badusb')); assert.ok(!a.imports.includes('storage')); assert.equal(a.reads,0);
   assert.deepEqual(a.actions, []);
 });
-test('all 25 actions show confirmation and send exactly their own command', () => {
-  const catalog = manifest(); assert.equal(catalog.length, 25);
+test('all 28 actions show confirmation and send exactly their own command', () => {
+  const catalog = manifest(); assert.equal(catalog.length, 28);
   for (const item of catalog) {
     app(a => {
       select(a, item.section, item.index); assert.deepEqual(input(a), []);
@@ -121,3 +121,16 @@ test('menus reuse four views over repeated navigation and send cycles',()=>{
 });
 
 test('startup source stays small and has no embedded diagnostic bodies',()=>{assert.ok(Buffer.byteLength(source)<8500);assert.doesNotMatch(source,/Get-CimInstance|Get-WinEvent|Test-NetConnection|IO.StreamWriter/);});
+
+test('new membership, time and policy checks are passive and separately confirmed',()=>{
+ const m=manifest().slice(25);
+ assert.equal(m.length,3);
+ for(const item of m){
+  assert.match(item.notice,/No network requests/);
+  assert.doesNotMatch(item.command,/Test-ComputerSecureChannel|nltest|dsregcmd|w32tm|Get-AD|Set-Item|Restart-Service|Reset-|Clear-Tpm|Get-Credential/);
+  app(a=>{select(a,item.section,item.index);a.confirm('left');assert.deepEqual(input(a),[]);});
+ }
+ assert.match(m[0].command,/Select-Object PartOfDomain,DomainRole/);
+ assert.match(m[1].command,/Select-Object Status,StartType/);
+ assert.match(m[2].command,/policy unknown/);
+});

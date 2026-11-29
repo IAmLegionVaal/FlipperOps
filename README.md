@@ -1,14 +1,16 @@
 # FlipperOps — Portable SysAdmin Toolkit
 
-**Created by Dewald** · v0.4.1 · MIT
+**Created by Dewald** · v0.5.0 development candidate · MIT
 
 FlipperOps uses its Flipper menu as a BadUSB-style launcher for fixed, read-only Windows diagnostics. Select a check and confirm **Run** on the Flipper: it opens a visible Windows PowerShell window, types the selected command and presses Enter. Results remain on the PC. No host script installation or download is required.
 
-**Status: development candidate.** The user confirmed v0.2.0 PowerShell launch works. The new v0.4.1 submenus and actions have automated coverage; startup, Diagnostics/Windows health navigation, Cancel, Back, clean exit and a second startup were verified on MNTM-012. Command execution after the memory fix remains pending, and the final attribution-only build has not been installed or verified on a physical device.
+**Status: v0.5.0 development candidate, not hardware validated.** The three new passive checks have mock coverage only. Install the matching 0.5.0 script and data pack together. Prior device observations below apply to earlier builds, not to v0.5.0.
+
+ The user confirmed v0.2.0 PowerShell launch works. The new v0.4.1 submenus and actions have automated coverage; startup, Diagnostics/Windows health navigation, Cancel, Back, clean exit and a second startup were verified on MNTM-012. Command execution after the memory fix remains pending, and the final attribution-only build has not been installed or verified on a physical device.
 
 ## Use
 
-1. Copy BOTH `flipper/FlipperOps.js` and `flipper/FlipperOps-0.4.1.dat` to `/ext/apps/Scripts/` using qFlipper. Keep their names unchanged, then close qFlipper.
+1. Copy BOTH `flipper/FlipperOps.js` and `flipper/FlipperOps-0.5.0.dat` to `/ext/apps/Scripts/` using qFlipper. Keep their names unchanged, then close qFlipper.
 2. Use an authorized, unlocked Windows 10/11 desktop with a US keyboard layout and Caps Lock off.
 3. Launch FlipperOps on the Flipper, open a submenu, select an action, and review the confirmation.
 4. Choose **Run**. This opens PowerShell and executes immediately; **Cancel** and Back send nothing.
@@ -25,7 +27,7 @@ The main menu has five submenus. Cancel, Back and the status Menu button return 
 | Diagnostics | The five original checks listed below |
 | Quick health check | Uptime/memory, fixed-disk space, CPU load snapshot, top 10 processes by working set, all health checks |
 | Network tests | Adapter status, ping configured gateways, DNS lookup for example.com, TCP connection to example.com:443 |
-| Windows health | Recent errors, stopped automatic services, Windows Update restart requirement, all Windows health, save local report |
+| Windows health | Recent errors, stopped automatic services, Windows Update restart requirement, all Windows health, save local report, local domain membership, time-service state, Hello policy observation |
 | Windows tools | Task Manager, Event Viewer, Services, Device Manager, Resource Monitor, Network Connections |
 
 Network probes run only when explicitly selected and confirmed. Their confirmation identifies the destination; they are excluded from All diagnostics and All health checks. Gateway ping sends two packets to each of at most four configured gateways. A failed ping can mean ICMP is blocked. TCP success does not certify TLS or website health, and network commands may take time to finish. Ctrl+C in PowerShell interrupts a running check.
@@ -70,9 +72,15 @@ The whole command is preflighted, then streamed from the same open file. A missi
 
 `scripts/Build-Menu.cjs` generates the menu and data file from `flipper/actions.json` and `flipper/menu.template.js`. Regenerate both together after changes.
 
-`tests/Validate.ps1` checks PowerShell syntax, 31 optional-host assertions, 17 menu tests, 19 PowerShell payloads using fixtures, and six fixed tool targets. Tests do not send network probes or open Windows tools. Node.js 22+ is needed only for development tests. `scripts/Package.ps1` builds a portable package from a fresh checkout.
+`tests/Validate.ps1` checks PowerShell syntax, 31 optional-host assertions, 18 menu tests, 22 PowerShell payloads using fixtures, and six fixed tool targets. Tests do not send network probes or open Windows tools. Node.js 22+ is needed only for development tests. `scripts/Package.ps1` builds a portable package from a fresh checkout.
 
 [Architecture](docs/ARCHITECTURE.md) · [SDK verification](docs/SDK.md) · [Testing and physical acceptance](docs/TESTING.md) · [Security](SECURITY.md) · [v0.4.1 pre-release notes](docs/RELEASE-v0.4.1.md)
 
 FlipperOps is an independent project created by Dewald, not an official Flipper Devices product.
 
+
+## v0.5.0 scope and acceptance
+
+Created by Dewald. The Windows health submenu adds local domain-membership flags, Windows Time service status and one Hello policy location. These checks do not validate a domain trust channel, measure clock offset, calculate resultant policy or perform PIN re-enrollment. Provider denial is unavailable/unknown, not success. No directory, tenant or network queries are added. The optional host script retains its original four collectors.
+
+The original 256-byte streaming, four reusable views, preflight checks and visible Run confirmation are retained. Older command data remains in source history; install only the matching 0.5.0 pair. No v0.5.0 physical command-delivery, keyboard-focus or peak-memory claim is made. Complete [the acceptance runbook](docs/RELEASE-v0.5.0.md) before treating this as a stable release.

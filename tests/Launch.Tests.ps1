@@ -9,6 +9,7 @@ function Get-CimInstance {
     param([Parameter(Position=0)][string]$ClassName, [string]$Filter, [int]$OperationTimeoutSec)
     if ($OperationTimeoutSec -ne 15) { throw 'Expected query timeout.' }
     $script:queries += $ClassName
+    if ($ClassName -eq 'Win32_ComputerSystem') { if($script:identityFailure){throw 'Denied'}; return [pscustomobject]@{PartOfDomain=$true;DomainRole=1;Domain='PRIVATE_SENTINEL'} }
     if ($ClassName -eq 'Win32_Service') {
         if ($Filter -ne "StartMode='Auto' AND State='Stopped'") { throw 'Expected stopped automatic service filter' }
         if ($script:healthFailure) { throw 'Fixture service failure' }
@@ -41,7 +42,7 @@ Write-Output 'PASS: five menu commands parse and execute against fixtures; all-c
 
 # Exercise every additional PowerShell action with fake providers only. No network or tools run.
 $catalog = (& node (Join-Path $PSScriptRoot 'flipper-harness.cjs') --all) | ConvertFrom-Json
-if ($LASTEXITCODE -ne 0 -or  $catalog.Count -ne 25) { throw 'Expected 25 menu actions.' }
+if ($LASTEXITCODE -ne 0 -or  $catalog.Count -ne 28) { throw 'Expected 28 menu actions.' }
 $allowed += @('Get-Date','Get-Process','Sort-Object','Get-NetAdapter','ForEach-Object','Where-Object','Test-Connection','Resolve-DnsName','Test-NetConnection')
 $script:denyCpu = $false
 $script:networkFailure = $false
@@ -103,6 +104,19 @@ foreach ($item in @($catalog | Where-Object { $_.section -eq 2 -and $_.index -gt
 }
 Write-Output 'PASS: 14 diagnostic payloads and six tool targets validated; network probes use fixtures and failures are reported'
 # New health collectors use fixtures; the report writes only into an isolated test folder.
+$script:identityFailure=$false
+function Get-Service {
+ [CmdletBinding()]param([string]$Name)
+ if($Name -ne 'W32Time'){throw 'Unexpected service'}
+ if($script:identityFailure){throw 'Denied'}
+ [pscustomobject]@{Status='Running';StartType='Automatic';MachineName='PRIVATE_SENTINEL'}
+}
+function Get-ItemProperty {
+ [CmdletBinding()]param([string]$LiteralPath,[string]$Name)
+ if($LiteralPath -ne 'HKLM:\SOFTWARE\Policies\Microsoft\PassportForWork' -or $Name -ne 'Enabled'){throw 'Unexpected policy location'}
+ if($script:identityFailure){throw 'Denied'}
+ [pscustomobject]@{Enabled=0;Unrelated='PRIVATE_SENTINEL'}
+}
 $script:healthFailure=$false
 $script:emptyEvents=$false
 $script:healthCalls=@()
@@ -125,7 +139,7 @@ function New-Object {
     if($TypeName -ne 'IO.StreamWriter'){throw 'Unexpected constructed object'}
     Microsoft.PowerShell.Utility\New-Object -TypeName $TypeName -ArgumentList $ArgumentList
 }
-$allowed += @('Get-WinEvent','New-Object','Write-Output','Out-String','Out-Null')
+$allowed += @('Get-Service','Get-ItemProperty','Get-WinEvent','New-Object','Write-Output','Out-String','Out-Null')
 $oldLocalAppData=$env:LOCALAPPDATA
 $env:LOCALAPPDATA=Join-Path ([IO.Path]::GetTempPath()) ('FlipperOps-test-'+[guid]::NewGuid().ToString('N'))
 try {
@@ -161,3 +175,13 @@ try {
     if(!($script:messages -match 'Report could not be completed')){throw 'Save failure not reported'}
 } finally { $env:LOCALAPPDATA=$oldLocalAppData }
 Write-Output 'PASS: Windows health, empty/denied logs, provider failures, report contents, unique saves and write failure validated'
+
+$script:identityFailure=$true
+foreach($item in @($catalog | Where-Object { $_.section -eq 4 -and $_.index -ge 5 })){
+ $script:messages=@();$script:networkCalls=0
+ & ([scriptblock]::Create($item.command))
+ if(!($script:messages -match 'unavailable|unknown')){throw 'Provider denial must remain unavailable or unknown'}
+ if($script:networkCalls){throw 'Passive checks sent network traffic'}
+ if($script:messages[-1] -notlike 'Finished.*'){throw 'Provider failure prevented completion'}
+}
+Write-Output 'PASS: three passive identity/policy payloads and provider denial validated with mocks.'

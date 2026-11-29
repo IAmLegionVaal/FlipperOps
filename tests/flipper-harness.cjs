@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const data = fs.readFileSync(path.join(__dirname, '../flipper/FlipperOps-0.4.1.dat'), 'ascii');
+const data = fs.readFileSync(path.join(__dirname, '../flipper/FlipperOps-0.5.0.dat'), 'ascii');
 const source = fs.readFileSync(path.join(__dirname, '../flipper/FlipperOps.js'), 'utf8');
 function app(scenario = () => {}, options = {}) {
   const subscriptions = new Map(), views = [], actions = [], imports = [];
@@ -37,7 +37,7 @@ function app(scenario = () => {}, options = {}) {
   };
   function load(name) { imports.push(name); assert.ok(modules[name]); return modules[name]; }
   const modules = {
-    storage: {openFile(name,access,mode){assert.equal(name,'/ext/apps/Scripts/FlipperOps-0.4.1.dat');assert.equal(access,'r');assert.equal(mode,'open_existing');if(options.missing)return undefined;opened=true;position=0;return file;}},
+    storage: {openFile(name,access,mode){assert.equal(name,'/ext/apps/Scripts/FlipperOps-0.5.0.dat');assert.equal(access,'r');assert.equal(mode,'open_existing');if(options.missing)return undefined;opened=true;position=0;return file;}},
     event_loop: { subscribe(event, fn, ...args) { subscriptions.set(event, { fn, args }); }, run() { running=true; scenario(api); running=false; }, stop() { stopped = true; } },
     gui: { viewDispatcher: { navigation: {}, switchTo(view) { current = view; } } },
     'gui/submenu': factory, 'gui/dialog': factory,
@@ -66,7 +66,7 @@ function commands() {
 }
 function manifest() {
   const results = [];
-  [5,5,4,6,5].forEach((count, section) => {
+  [5,5,4,6,8].forEach((count, section) => {
     for (let index = 0; index < count; index++) {
       let label, notice;
       const a = app(a => { a.choose(section); a.pick(index); label = a.current.props.header; notice = a.current.props.text; a.confirm('right'); });

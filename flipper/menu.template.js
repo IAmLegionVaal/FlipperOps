@@ -1,4 +1,4 @@
-// FlipperOps 0.4.1 | Created by Dewald | MIT
+// FlipperOps 0.5.0 | Created by Dewald | MIT
 // Generated action metadata follows. Commands stay on the SD card.
 if (!isSdkCompatible(1, 0)) { die("FlipperOps needs JS SDK 1.0."); }
 let eventLoop = require("event_loop");
@@ -8,7 +8,7 @@ let dialog = require("gui/dialog");
 /* CATALOG */
 let state = { selection: -1, section: -1, page: "menu" };
 let views = {
-    menu: submenu.makeWith({ header: "FlipperOps 0.4.1" }, ["Diagnostics", "Quick health check", "Network tests", "Windows tools", "Windows health", "Help / About", "Exit"]),
+    menu: submenu.makeWith({ header: "FlipperOps 0.5.0" }, ["Diagnostics", "Quick health check", "Network tests", "Windows tools", "Windows health", "Help / About", "Exit"]),
     section: submenu.makeWith({ header: "" }, []),
     confirm: dialog.makeWith({ header: "", text: "", left: "Cancel", right: "Run" }),
     status: dialog.makeWith({ header: "FlipperOps", text: "", center: "Menu" })
@@ -16,7 +16,7 @@ let views = {
 
 // Preflight before any HID input. A checksum detects accidental corruption, not tampering.
 function sendAction(usb, storage, action, pack) {
-    let file = storage.openFile("/ext/apps/Scripts/FlipperOps-0.4.1.dat", "r", "open_existing");
+    let file = storage.openFile("/ext/apps/Scripts/FlipperOps-0.5.0.dat", "r", "open_existing");
     if (!file) { return "Command file missing.\nInstall both files.\nNothing sent."; }
     let valid = file.size() === pack.size && file.read("ascii", pack.header.length) === pack.header;
     if (valid) { valid = file.seekAbsolute(action[1]); }

@@ -1,17 +1,17 @@
-// FlipperOps 0.4.1 | Created by Dewald | MIT
+// FlipperOps 0.5.0 | Created by Dewald | MIT
 // Generated action metadata follows. Commands stay on the SD card.
 if (!isSdkCompatible(1, 0)) { die("FlipperOps needs JS SDK 1.0."); }
 let eventLoop = require("event_loop");
 let gui = require("gui");
 let submenu = require("gui/submenu");
 let dialog = require("gui/dialog");
-let actions = [["System overview",17,461,41826,0,0],["Hardware / storage",478,695,61434,0,0],["Network config",1173,468,41900,0,0],["DNS config",1641,456,40616,0,0],["All diagnostics",2097,1708,22019,0,0],["Uptime / memory",3805,628,56351,0,0],["Disk space",4433,569,49023,0,0],["CPU load",5002,427,37956,0,0],["Top memory processes",5429,462,40345,0,0],["All health checks",5891,1714,19918,0,0],["Adapter status",7605,357,31789,0,0],["Ping gateways",7962,869,11136,0,1],["DNS lookup",8831,391,34238,0,2],["HTTPS port test",9222,558,49992,0,3],["Task Manager",9780,11,1129,1,4],["Event Viewer",9791,12,1266,1,4],["Services",9803,12,1237,1,4],["Device Manager",9815,11,1125,1,4],["Resource Monitor",9826,10,1028,1,4],["Network Connections",9836,8,783,1,4],["Recent errors",9844,667,59039,0,0],["Stopped auto services",10511,671,60140,0,0],["Update restart status",11182,471,42474,0,0],["All Windows health",11653,1561,8801,0,0],["Save local report",13214,3357,35375,0,5]];
-let groups = [["Diagnostics",[0,1,2,3,4]],["Quick health check",[5,6,7,8,9]],["Network tests",[10,11,12,13]],["Windows tools",[14,15,16,17,18,19]],["Windows health",[20,21,22,23,24]]];
-let notices = ["Local read-only check\nResults stay on PC\nUS layout / Caps off","Ping local gateways\n2 packets / max 4 IPs\nSends network traffic","DNS: example.com\nUses configured DNS\nSends network traffic","TCP: example.com:443\nMay take a minute\nSends network traffic","Opens Windows tool\nNo automated changes\nNormal Windows access","Writes report on PC\nLocal AppData folder\nSystem + health data"];
-let pack = {"header":"FlipperOps 0.4.1\n","size":16571};
+let actions = [["System overview",17,461,41826,0,0],["Hardware / storage",478,695,61434,0,0],["Network config",1173,468,41900,0,0],["DNS config",1641,456,40616,0,0],["All diagnostics",2097,1708,22019,0,0],["Uptime / memory",3805,628,56351,0,0],["Disk space",4433,569,49023,0,0],["CPU load",5002,427,37956,0,0],["Top memory processes",5429,462,40345,0,0],["All health checks",5891,1714,19918,0,0],["Adapter status",7605,357,31789,0,0],["Ping gateways",7962,869,11136,0,1],["DNS lookup",8831,391,34238,0,2],["HTTPS port test",9222,558,49992,0,3],["Task Manager",9780,11,1129,1,4],["Event Viewer",9791,12,1266,1,4],["Services",9803,12,1237,1,4],["Device Manager",9815,11,1125,1,4],["Resource Monitor",9826,10,1028,1,4],["Network Connections",9836,8,783,1,4],["Recent errors",9844,667,59039,0,0],["Stopped auto services",10511,671,60140,0,0],["Update restart status",11182,471,42474,0,0],["All Windows health",11653,1561,8801,0,0],["Save local report",13214,3357,35375,0,5],["Domain membership state",16571,534,48088,0,6],["Time service state",17105,494,44256,0,6],["Hello policy observation",17599,674,60166,0,6]];
+let groups = [["Diagnostics",[0,1,2,3,4]],["Quick health check",[5,6,7,8,9]],["Network tests",[10,11,12,13]],["Windows tools",[14,15,16,17,18,19]],["Windows health",[20,21,22,23,24,25,26,27]]];
+let notices = ["Local read-only check\nResults stay on PC\nUS layout / Caps off","Ping local gateways\n2 packets / max 4 IPs\nSends network traffic","DNS: example.com\nUses configured DNS\nSends network traffic","TCP: example.com:443\nMay take a minute\nSends network traffic","Opens Windows tool\nNo automated changes\nNormal Windows access","Writes report on PC\nLocal AppData folder\nSystem + health data","Local read-only check\nNo network requests\nUnknown is not healthy"];
+let pack = {"header":"FlipperOps 0.5.0\n","size":18273};
 let state = { selection: -1, section: -1, page: "menu" };
 let views = {
-    menu: submenu.makeWith({ header: "FlipperOps 0.4.1" }, ["Diagnostics", "Quick health check", "Network tests", "Windows tools", "Windows health", "Help / About", "Exit"]),
+    menu: submenu.makeWith({ header: "FlipperOps 0.5.0" }, ["Diagnostics", "Quick health check", "Network tests", "Windows tools", "Windows health", "Help / About", "Exit"]),
     section: submenu.makeWith({ header: "" }, []),
     confirm: dialog.makeWith({ header: "", text: "", left: "Cancel", right: "Run" }),
     status: dialog.makeWith({ header: "FlipperOps", text: "", center: "Menu" })
@@ -19,7 +19,7 @@ let views = {
 
 // Preflight before any HID input. A checksum detects accidental corruption, not tampering.
 function sendAction(usb, storage, action, pack) {
-    let file = storage.openFile("/ext/apps/Scripts/FlipperOps-0.4.1.dat", "r", "open_existing");
+    let file = storage.openFile("/ext/apps/Scripts/FlipperOps-0.5.0.dat", "r", "open_existing");
     if (!file) { return "Command file missing.\nInstall both files.\nNothing sent."; }
     let valid = file.size() === pack.size && file.read("ascii", pack.header.length) === pack.header;
     if (valid) { valid = file.seekAbsolute(action[1]); }
